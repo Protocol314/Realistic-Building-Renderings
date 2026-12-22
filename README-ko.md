@@ -1,0 +1,44 @@
+# Realistic Building Renderings
+
+[English](README.md) | 한국어
+
+![Three.js](https://img.shields.io/badge/Three.js-Pure_WebGL%2FWebGPU-black?logo=three.js)
+![GitHub Pages](https://img.shields.io/badge/Deploy-Static_Web-222222?logo=githubpages)
+![Language](https://img.shields.io/badge/Prompts-EN%20%7C%20KO-blue)
+
+**순수 Three.js**로 실사에 가까운 3D 건축 웹 장면을 만드는 재사용 프롬프트 템플릿(영어·한국어) 모음입니다. 서브에이전트로 사실감을 반복 검증하는 과정까지 담았고, 이 프롬프트로 만든 장면도 함께 모읍니다.
+
+## 렌더링
+
+[![알렉산드리아 도서관의 대열람실](1.%20Library%20of%20Alexandria/media/poster.jpg)](https://protocol314.github.io/Realistic-Building-Renderings/1.%20Library%20of%20Alexandria/?lang=ko)
+
+| # | 건물 | 링크 |
+|---|---|---|
+| 1 | 알렉산드리아 도서관, 기원전 3세기 | [장면 열기](https://protocol314.github.io/Realistic-Building-Renderings/1.%20Library%20of%20Alexandria/?lang=ko) · [60초 영상](https://protocol314.github.io/Realistic-Building-Renderings/1.%20Library%20of%20Alexandria/media/flythrough-60s.mp4) · [설명](1.%20Library%20of%20Alexandria/README-ko.md) |
+
+폴더마다 빌드 과정 없이 실행되는 독립된 정적 사이트입니다. WebGL2를 지원하는 데스크톱 브라우저와 외장 GPU를 권합니다.
+
+## 프롬프트에 담긴 내용
+
+- **분할된 정적 구조:** 코드를 `index.html`, `styles.css`, ES 자바스크립트 모듈로 나누게 해, 관리하기 쉽고 빌드 없이 GitHub Pages에 올릴 수 있습니다.
+- **실제 치수의 절차적 장면:** 미터 단위(`1 unit = 1 m`), 코드로 만드는 형상, Canvas로 그리는 PBR 맵(`Albedo`, `Bump/Normal`, `Roughness`)과 풍화 표현.
+- **걷기와 영상 모드:** 충돌 처리를 갖춘 1인칭 `WASD` 이동(`PointerLockControls`), 스플라인 플라이스루, `MediaRecorder` 영상 저장.
+- **서브에이전트 사실감 검증:** 장면을 나눠 캡처하고, 모든 구간이 `Real` 판정을 받을 때까지 비평, 조사, 수정, 재렌더링을 반복합니다.
+
+## 저장소 구조
+
+```text
+.
+├── 1. Library of Alexandria/    # 장면 1: index.html, styles.css, src/, docs/, media/
+├── prompt-en.md                 # 영어 프롬프트 템플릿
+├── prompt-ko.md                 # 한국어 프롬프트 템플릿
+├── LICENSE
+├── README.md
+└── README-ko.md
+```
+
+## 사용법
+
+1. `prompt-en.md`나 `prompt-ko.md`를 복사합니다.
+2. 대괄호로 표시된 자리(건물 이름과 위치, 시대와 상태, 주요 재료, 시간대와 날씨 등)를 원하는 건물에 맞게 채웁니다.
+3. 여러 파일을 만들고 서브에이전트로 검증할 수 있는 AI 코딩 에이전트에서 실행합니다.

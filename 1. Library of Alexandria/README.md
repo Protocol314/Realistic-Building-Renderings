@@ -1,0 +1,70 @@
+# The Library of Alexandria
+
+English | [한국어](README-ko.md)
+
+A real-time 3D scene of the Library of Alexandria in the 3rd century BCE, under the Ptolemies, that you can walk through in the browser. Every model, texture, light and person is generated in code when the page loads. The scene itself uses no image or 3D model files, and its only third-party code is three.js r188, included in `vendor/three/`.
+
+[![The great reading hall, a frame from the 60-second fly-through](media/poster.jpg)](https://protocol314.github.io/Realistic-Building-Renderings/1.%20Library%20of%20Alexandria/media/flythrough-60s.mp4)
+
+**[Open the live scene](https://protocol314.github.io/Realistic-Building-Renderings/1.%20Library%20of%20Alexandria/)** · **[Watch the 60-second fly-through](https://protocol314.github.io/Realistic-Building-Renderings/1.%20Library%20of%20Alexandria/media/flythrough-60s.mp4)** (1080p, 48 MB)
+
+No plan of the library and no confirmed remains survive. The [research notes](docs/RESEARCH.md) separate what rests on evidence from what is assumed.
+
+## Running it
+
+There is no build step. The page uses JavaScript modules, so it has to be served by a static web server; double-clicking `index.html` will not work. Run this in this folder and open `http://localhost:8000`:
+
+```
+python -m http.server 8000
+```
+
+It also runs on GitHub Pages as is. All paths are relative, so it works from a subfolder.
+
+A desktop browser with WebGL2 and a dedicated GPU is recommended. The first visit takes about a minute, because the folds of everyone's clothing are simulated. The result is stored in the browser, so later visits take around 10 seconds.
+
+## Controls
+
+| Feature | How to use it |
+|---|---|
+| Walk | Press **Walk** to start. WASD or arrow keys to move, mouse to look, Shift to run, Esc to release. Click the scene to continue after a pause |
+| Fly-through | Press **Fly-through** to play the 60-second route from the harbour to the reading hall |
+| Time of day | Late afternoon, noon or sunset |
+| Save video | **Record live** captures the 60 seconds as they play (MediaRecorder). **High-quality render** computes 1080p at 24 fps frame by frame and saves a WebM file (WebCodecs; Chrome or Edge) |
+| Language | The button at the top right switches between English and Korean |
+
+Walking needs a keyboard and mouse. On a phone, only the fly-through is available.
+
+Add `?time=noon`, `?time=golden`, `?mode=walk` or `?lang=ko` to the address to start in that state.
+
+## Structure
+
+```
+index.html, styles.css    page and controls
+src/config.js             dimensions (1 unit = 1 m), times of day, quality
+src/main.js               start-up, mode switching, recording
+src/i18n.js               interface text: English source, Korean translation
+src/core/                 renderer, sky and atmosphere, shadows, indirect light, materials, post-processing
+src/textures/             PBR maps drawn on Canvas
+src/world/                architecture, columns and capitals, stacks and objects, terrain and sea, city, planting, dust
+src/people/               body and clothing generation (web worker), motion
+src/controls/walk.js      first-person movement, collision, step height
+src/cinema/               fly-through path, exposure, recording
+docs/RESEARCH.md          evidence and design assumptions
+media/                    fly-through video and still for this page
+```
+
+## Realism review
+
+Ten frames were taken from the fly-through and walking views and shown to two AI reviewers who were not told how they had been made. Each was asked whether a frame was real footage or CG, and whatever they pointed out was then fixed. This was repeated ten times. **In all ten rounds, every frame was judged to be CG.** The goal of having every part pass as real was not met.
+
+The table gives each reviewer's confidence that the frame is CG in the last round (reviewer 1 / 2). Lower is closer to real footage.
+
+| Scene | Confidence | Scene | Confidence |
+|---|---|---|---|
+| Objects on a desk | 87 / 80 | Harbour | 97 / 95 |
+| Colonnade, close up | 90 / 88 | Courtyard pool | 96 / 94 |
+| Front | 94 / 94 | Plaza (walking) | 96 / 96 |
+| Obelisks and front | 96 / 95 | Reading hall, central axis | 98 / 97 |
+| Stacks | 97 / 95 | Reading hall (walking) | 98 / 97 |
+
+The remaining giveaways were the people (stiff poses, simple hair and hands), trees whose leaves read as flat cards, the sea's waves, and repeated columns and furniture.

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-t>The Library of Alexandria, 3rd century BCE</title>
+  <meta name="description" content="Walk through a real-time 3D reconstruction of the Library of Alexandria at its Ptolemaic height, proportioned after buildings of the same period">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="styles.css">
+  <script type="importmap">{ "imports": { "three": "./vendor/three/three.module.js" } }</script>
+</head>
+<body>
+  <canvas id="view" aria-label="3D scene of the Library of Alexandria" data-t-label></canvas>
+
+  <div id="hud" hidden>
+    <p id="hint" role="status"></p>
+    <div id="bar" role="toolbar" aria-label="Scene controls" data-t-label>
+      <button id="btn-walk" type="button" aria-pressed="false" data-t>Walk</button>
+      <button id="btn-fly" type="button" aria-pressed="false" data-t>Fly-through</button>
+      <label for="time" data-t>Time of day</label>
+      <select id="time"></select>
+      <button id="btn-rec" type="button" aria-haspopup="dialog" data-t>Save video</button>
+    </div>
+    <div id="track" aria-hidden="true"><i></i></div>
+  </div>
+
+  <dialog id="rec-dialog" aria-labelledby="rec-title">
+    <h2 id="rec-title" data-t>Save the 60-second fly-through as a video</h2>
+    <div class="choice">
+      <button id="rec-live" type="button" data-t>Record live</button>
+      <p data-t>Records 60 seconds exactly as it plays on screen.</p>
+    </div>
+    <div class="choice">
+      <button id="rec-hq" type="button" data-t>High-quality render</button>
+      <p data-t>1920×1080 at 24 fps. Takes several minutes, because motion blur and depth of field are computed for every frame.</p>
+    </div>
+    <button id="rec-close" type="button" data-t>Close</button>
+  </dialog>
+
+  <main id="loader">
+    <h1 data-t>The Library of Alexandria</h1>
+    <p data-t>3rd century BCE, Ptolemaic Egypt</p>
+    <div class="load-track"><i id="load-bar"></i></div>
+    <p id="load-label" role="status" data-t>Getting ready</p>
+  </main>
+
+  <button id="btn-lang" type="button" lang="ko">한국어</button>
+
+  <noscript>This scene needs JavaScript.</noscript>
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>

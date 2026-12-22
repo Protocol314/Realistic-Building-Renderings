@@ -1,10 +1,22 @@
 # Realistic Building Renderings
 
+English | [한국어](README-ko.md)
+
 ![Three.js](https://img.shields.io/badge/Three.js-Pure_WebGL%2FWebGPU-black?logo=three.js)
 ![GitHub Pages](https://img.shields.io/badge/Deploy-Static_Web-222222?logo=githubpages)
 ![Language](https://img.shields.io/badge/Prompts-EN%20%7C%20KO-blue)
 
-A collection of reusable prompt templates (English & Korean) for generating photorealistic, interactive 3D architectural web scenes using **pure Three.js**—complete with recursive realism verification via subagents.
+A collection of reusable prompt templates (English & Korean) for generating photorealistic, interactive 3D architectural web scenes using **pure Three.js**—complete with recursive realism verification via subagents. The scenes built with them are collected here as well.
+
+## Renderings
+
+[![The great reading hall of the Library of Alexandria](1.%20Library%20of%20Alexandria/media/poster.jpg)](https://protocol314.github.io/Realistic-Building-Renderings/1.%20Library%20of%20Alexandria/)
+
+| # | Building | Links |
+|---|---|---|
+| 1 | Library of Alexandria, 3rd century BCE | [Live scene](https://protocol314.github.io/Realistic-Building-Renderings/1.%20Library%20of%20Alexandria/) · [60-second video](https://protocol314.github.io/Realistic-Building-Renderings/1.%20Library%20of%20Alexandria/media/flythrough-60s.mp4) · [Details](1.%20Library%20of%20Alexandria/README.md) |
+
+Each folder is a self-contained static site with no build step. A desktop browser with WebGL2 and a dedicated GPU is recommended.
 
 ## What's Inside
 
@@ -17,10 +29,12 @@ A collection of reusable prompt templates (English & Korean) for generating phot
 
 ```text
 .
-├── prompt-en.md    # English prompt template
-├── prompt-ko.md    # Korean prompt template
-└── README.md
-
+├── 1. Library of Alexandria/    # Scene 1: index.html, styles.css, src/, docs/, media/
+├── prompt-en.md                 # English prompt template
+├── prompt-ko.md                 # Korean prompt template
+├── LICENSE
+├── README.md
+└── README-ko.md
 ```
 
 ## Quick Usage
