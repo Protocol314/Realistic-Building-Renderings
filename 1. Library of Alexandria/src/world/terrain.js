@@ -48,7 +48,7 @@ export function buildTerrain(b, M) {
   // Heptastadion (causeway): a long mole with arched openings
   b.box('quay', -1012, -5, -1420, -988, 1.6, -40, .1); for (let i = 0; i < 26; i++) b.box('house', -1006, 1.6, -1380 + i * 52, -994, 3.2 + (i % 5 === 2 ? 4 : 0), -1380 + i * 52 + 14, .05);
   // --- moored ships ---
-  b.zone = 'quayside'; SHIPS.forEach(([x, z, ry, s, k]) => ship(b, xf(x, D.seaY, z, ry, s), k, R));
+  b.zone = 'quayside'; SHIPS.forEach(([x, z, ry, s, k]) => { ship(b, xf(x, D.seaY, z, ry, s), k, R); const c = Math.cos(ry), n = -Math.sin(ry), cyl = (a, r, h) => b.cyl(x + a * c * s, z + a * n * s, r * s, D.seaY - 1, D.seaY + h * s, null, { noGi: true }); for (let i = -3; i <= 3; i++) cyl(i * 2, 2.1 - Math.abs(i) * .4, 1.7 + Math.abs(i) * .3); cyl(.6, .2, 12.2); });
   // mooring lines of the ships at the quay: sagging from bow and stern to the nearest bollard
   for (const [x, z, ry, s, k] of SHIPS) { if (k === 2) continue; const m = xf(x, D.seaY, z, ry, s); for (const e of [-1, 1]) { const a = new THREE.Vector3(e * 6.3, e > 0 ? 2.75 : 2.45, .75).applyMatrix4(m), px = posts.reduce((p, q) => Math.abs(q - a.x - e * 2.5) < Math.abs(p - a.x - e * 2.5) ? q : p), c = new THREE.Vector3(px, .52, D.quayZ + .55), v = []; for (let i = 0; i <= 16; i++) { const t = i / 16, p = a.clone().lerp(c, t); p.y -= .55 * 4 * t * (1 - t); if (p.z > D.quayZ - .2) p.y = Math.max(p.y, .16); v.push(p); } b.add('rope', new THREE.TubeGeometry(new THREE.CatmullRomCurve3(v), 40, .026, 7)); for (let i = 0; i < 3; i++) b.add('rope', new THREE.TorusGeometry(.185, .026, 6, 24), xf(px, .44 + i * .05, D.quayZ + .55, i, 1, 1, 1, Math.PI / 2 + .05 * (i - 1))); } }
 }

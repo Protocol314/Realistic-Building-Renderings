@@ -30,6 +30,7 @@ No architectural plan and no confirmed remains of the Library of Alexandria surv
 - The dye colours of the clothes, and where people stand and what they do
 - The market on the quay, the number of moored ships, and the layout of houses in the city
 - The positions of the sphinxes and statues
+- The sounds. The crowd is made of random syllables built from the consonants and three vowels reconstructed for Egyptian, with many voices overlapping. No words are spoken. Egyptian writing left most vowels out, so the pronunciation is approximate, and Greek was also widely spoken in the city.
 
 ## Dimensions
 

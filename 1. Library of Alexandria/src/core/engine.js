@@ -35,6 +35,11 @@ export class Engine {
   // Auto exposure: starts from a base exposure for the location and, like a camera operator, opens or closes only within a limited range of the metered value
   adjust(base, metered) { return base + Math.min(1.7, Math.max(-.7, .62 * (this.keyL - (metered + base)))); }
   resize(w, h) { this.renderer.setSize(w, h, false); this.pipe.setSize(w, h); this.camera.aspect = w / h; this.camera.updateProjectionMatrix(); }
+  // how far a point is inside the reading hall, the front colonnade and the side colonnades (0 to 1)
+  where(p) {
+    const s = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); }, z = Math.abs(p.z), low = 1 - s(8.2, 9.2, p.y);
+    return { hall: s(17.5, 23.5, p.x) * (1 - s(52, 54, p.x)) * (z < 11.7 ? 1 : 0) * (1 - s(z < 6.5 ? 15 : 11.2, z < 6.5 ? 16.5 : 12.4, p.y)), stoa: s(-31, -27.5, p.x) * (1 - s(-24, -20, p.x)) * (z < 21 ? 1 : 0) * low, side: s(14.5, 16.5, z) * s(-29, -27, p.x) * (1 - s(17, 19, p.x)) * (z < 28 ? 1 : 0) * low };
+  }
   // adjust exposure by location, as a real camera's iris would
-  exposureAt(p) { const s = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); }; const hall = s(17.5, 23.5, p.x) * (1 - s(52, 54, p.x)) * (Math.abs(p.z) < 11.7 ? 1 : 0); const stoa = s(-31, -27.5, p.x) * (1 - s(-24, -20, p.x)) * (Math.abs(p.z) < 21 ? 1 : 0); const side = s(14.5, 16.5, Math.abs(p.z)) * s(-29, -27, p.x) * (1 - s(17, 19, p.x)) * (Math.abs(p.z) < 28 ? 1 : 0); return this.time.ev - .75 + 3.55 * hall + .75 * Math.max(stoa, side); }
+  exposureAt(p) { const { hall, stoa, side } = this.where(p); return this.time.ev - .75 + 3.55 * hall + .75 * Math.max(stoa, side); }
 }

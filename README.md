@@ -16,7 +16,7 @@ A collection of reusable prompt templates (English & Korean) for generating phot
 |---|---|---|
 | 1 | Library of Alexandria, 3rd century BCE | [Live scene](https://protocol314.github.io/Realistic-Building-Renderings/1.%20Library%20of%20Alexandria/) · [60-second video](https://protocol314.github.io/Realistic-Building-Renderings/1.%20Library%20of%20Alexandria/media/flythrough-60s.mp4) · [24-second Short](https://protocol314.github.io/Realistic-Building-Renderings/1.%20Library%20of%20Alexandria/media/short-9x16.mp4) · [Details](https://github.com/Protocol314/Realistic-Building-Renderings/blob/main/1.%20Library%20of%20Alexandria/README.md) |
 
-The Library of Alexandria was built in pure code, without Blender, Unreal Engine or any 3D model files. It took one prompt to Claude Opus 5.6, ten rounds of critique from two AI reviewers, and about three hours of work.
+The Library of Alexandria was built in pure code, without Blender, Unreal Engine or any 3D model files. You can view it from the air, walk through it, or fly around it as a pigeon. It took one prompt to Claude Opus 5.6, ten rounds of critique from two AI reviewers, and about three hours of work.
 
 Each folder is a self-contained static site with no build step. A desktop browser with WebGL2 and a dedicated GPU is recommended.
 

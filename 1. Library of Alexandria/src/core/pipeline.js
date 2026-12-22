@@ -74,16 +74,16 @@ void main(){ float d=depthAt(vUv); vec3 V=viewPos(vUv,min(d,.9999999)); vec3 W=(
   col=col*vol.a+vol.rgb; gl_FragColor=vec4(min(max(col,vec3(0.)),vec3(400.)),1.); }`;
 
 const TAA = /* glsl */`${COMMON}
-uniform sampler2D tCur,tHist; uniform mat4 uPrevVP; uniform vec2 uJit; uniform float uReset,uStill;
+uniform sampler2D tCur,tHist; uniform mat4 uPrevVP; uniform vec2 uJit; uniform float uReset,uStill; uniform vec4 uOwn; uniform vec3 uOwnD; uniform vec2 uOwnY; uniform float uOwnK;
 vec3 y(vec3 c){ return vec3(.25*c.r+.5*c.g+.25*c.b,.5*c.r-.5*c.b,-.25*c.r+.5*c.g-.25*c.b); } vec3 iy(vec3 c){ return vec3(c.x+c.y-c.z,c.x+c.z,c.x-c.y-c.z); }
 vec3 tm(vec3 c){ return c/(1.+max(c.r,max(c.g,c.b))); } vec3 itm(vec3 c){ return c/max(1e-4,1.-max(c.r,max(c.g,c.b))); }
 vec3 hist(vec2 uv){ vec2 p=uv*uRes, c=floor(p-.5)+.5, f=p-c; vec2 w0=f*(-.5+f*(1.-.5*f)),w1=1.+f*f*(-2.5+1.5*f),w2=f*(.5+f*(2.-1.5*f)),w3=f*f*(-.5+.5*f); vec2 w12=w1+w2; vec2 a=(c-1.)/uRes,b=(c+w2/w12)/uRes,e=(c+2.)/uRes;
   vec4 r=vec4(texture(tHist,vec2(b.x,a.y)).rgb,1.)*w12.x*w0.y+vec4(texture(tHist,vec2(a.x,b.y)).rgb,1.)*w0.x*w12.y+vec4(texture(tHist,b).rgb,1.)*w12.x*w12.y+vec4(texture(tHist,vec2(e.x,b.y)).rgb,1.)*w3.x*w12.y+vec4(texture(tHist,vec2(b.x,e.y)).rgb,1.)*w12.x*w3.y; return max(r.rgb/r.a,0.); }
 void main(){ vec2 px=1./uRes; vec3 cur=tm(texture(tCur,vUv).rgb); if(uReset>.5){ gl_FragColor=vec4(itm(cur),1.); return; }
   float d=1.; vec2 bo=vec2(0.); vec3 m1=vec3(0.),m2=vec3(0.),mn=vec3(9.),mx=vec3(-9.); for(int j=-1;j<=1;j++) for(int i=-1;i<=1;i++){ vec2 q=vUv+vec2(i,j)*px; vec3 c=y(tm(texture(tCur,q).rgb)); m1+=c; m2+=c*c; mn=min(mn,c); mx=max(mx,c); float z=depthAt(q); if(z<d){ d=z; bo=vec2(i,j)*px; } }
-  vec3 W=(uInvView*vec4(viewPos(vUv+bo,d),1.)).xyz; vec4 p=uPrevVP*vec4(W,1.); vec2 pv=p.xy/p.w*.5+.5; vec2 vel=(vUv+bo)-pv; vec2 h=vUv-vel; if(any(lessThan(h,vec2(0.)))||any(greaterThan(h,vec2(1.)))){ gl_FragColor=vec4(itm(cur),1.); return; }
+  vec3 W=(uInvView*vec4(viewPos(vUv+bo,d),1.)).xyz; float own=0.; { vec3 q=W-uOwn.xyz; if(length(q.xz)<uOwn.w&&q.y>uOwnY.x&&q.y<uOwnY.y){ W-=uOwnD; own=uOwnK; } else if(uOwnK>.3){ /* where beating wings were a moment ago */ vec3 o=uInvView[3].xyz,r=normalize(W-o),e=uOwn.xyz-o; e-=r*max(0.,dot(e,r)); own=uOwnK*(1.-smoothstep(.85,1.,length(e)/uOwn.w)); } } /* your own figure moves with the camera */ vec4 p=uPrevVP*vec4(W,1.); vec2 pv=p.xy/p.w*.5+.5; vec2 vel=(vUv+bo)-pv; vec2 h=vUv-vel; if(any(lessThan(h,vec2(0.)))||any(greaterThan(h,vec2(1.)))){ gl_FragColor=vec4(itm(cur),1.); return; }
   m1/=9.; m2/=9.; vec3 sg=sqrt(max(vec3(0.),m2-m1*m1)); float g=mix(1.25,6.,uStill); vec3 a=mix(max(mn,m1-g*sg),m1-g*sg,uStill),b=mix(min(mx,m1+g*sg),m1+g*sg,uStill); vec3 hh=y(tm(hist(h))); vec3 ce=(a+b)*.5,ex=(b-a)*.5+1e-4; vec3 v=hh-ce; vec3 u=abs(v/ex); float mu=max(u.x,max(u.y,u.z)); if(mu>1.) hh=ce+v/mu;
-  float k=mix(.085,.035,uStill)+clamp(length(vel*uRes)*.004,0.,.12); gl_FragColor=vec4(itm(iy(mix(hh,y(cur),k))),1.); }`;
+  float k=mix(.085,.035,uStill)+clamp(length(vel*uRes)*.004,0.,.12); gl_FragColor=vec4(itm(iy(mix(hh,y(cur),max(k,own)))),1.); }`;
 
 const ACC = `precision highp float; varying vec2 vUv; uniform sampler2D tCur; uniform float uW; void main(){ vec3 c=texture2D(tCur,vUv).rgb; float m=max(c.r,max(c.g,c.b)); c*=min(1.,90./max(m,1e-4)); gl_FragColor=vec4(c*uW,uW); }`;
 const NORM = `precision highp float; varying vec2 vUv; uniform sampler2D tCur; void main(){ vec4 c=texture2D(tCur,vUv); gl_FragColor=vec4(c.rgb/max(c.a,1e-5),1.); }`;
@@ -119,7 +119,7 @@ export class Pipeline {
     const F = (f, u, e) => this.fs.material(f, { ...cu, ...u }, e); const S = { ...shadows.uniforms, ...gi.uniforms, uFrame: SHARED.uFrame, uSunDirW: SHARED.uSunDirW, uSunE: SHARED.uSunE, uNoise: SHARED.uNoise, uTime: SHARED.uTime };
     this.mAO = F(AO, { tNrm: v(null), uSlices: v(quality.aoSlices) }); this.mBlur = F(AOBLUR, { tAO: v(null) }); this.mSSR = F(SSR, { tNrm: v(null), tCol: v(null), tInd: v(null), uMaxR: v(4) }); this.mVol = F(VOL, { ...S, uSteps: v(quality.vol), uDust: v(1) });
     this.mComp = F(COMP, { ...S, tCol: v(null), tInd: v(null), tNrm: v(null), tSpc: v(null), tAO: v(null), tSSR: v(null), tVol: v(null), uSky: v(sky.target.texture), uHazeK: v(0), uVolRes: v(new THREE.Vector2()) });
-    this.mTAA = F(TAA, { tCur: v(null), tHist: v(null), uPrevVP: v(new THREE.Matrix4()), uJit: v(new THREE.Vector2()), uReset: v(1), uStill: v(0) });
+    this.mTAA = F(TAA, { tCur: v(null), tHist: v(null), uPrevVP: v(new THREE.Matrix4()), uJit: v(new THREE.Vector2()), uReset: v(1), uStill: v(0), uOwn: v(new THREE.Vector4()), uOwnD: v(new THREE.Vector3()), uOwnY: v(new THREE.Vector2()), uOwnK: v(0) });
     this.mAcc = F(ACC, { tCur: v(null), uW: v(1) }, { blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.OneFactor, transparent: true }); this.mNorm = F(NORM, { tCur: v(null) });
     this.mDown = F(DOWN, { tCur: v(null), uPx: v(new THREE.Vector2()), uFirst: v(0) }); this.mUp = F(UP, { tCur: v(null), uPx: v(new THREE.Vector2()), uK: v(1) }, { blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, transparent: true });
     this.mFinal = F(FINAL, { tCol: v(null), tBloom: v(null), tHal: v(null), uEV: v(0), uGrain: v(.05), uSeedG: v(0), uAspect: v(1.78), uSoft: v(.42), uFade: v(1) });
@@ -159,6 +159,8 @@ export class Pipeline {
     for (let i = 0; i < n; i++) { step?.(i, n); const rr = Math.sqrt(halton(i + 1, 5)) * .0047 * .57, t = halton(i + 1, 7) * 6.2831853; s.copy(sun).addScaledVector(a, rr * Math.cos(t)).addScaledVector(b, rr * Math.sin(t)).normalize(); this.scenePass(s, { all: n > 8 ? (i % 2 === 0) : true }); this.mAcc.uniforms.tCur.value = this.hdr.texture; this.fs.render(this.mAcc, this.acc); }
     this.shadows.uniforms.uPenumbra.value = 1; this.mNorm.uniforms.tCur.value = this.acc.texture; this.fs.render(this.mNorm, this.res); this.reset = true; this.finish(this.res.texture, null);
   }
+  // third person: where your own figure is, so its history follows it instead of smearing over the background; k keeps less history for quick limbs
+  carry(p, r = 0, y0 = 0, y1 = 0, k = 0) { const u = this.mTAA.uniforms, o = u.uOwn.value; if (p && o.w) u.uOwnD.value.set(p.x - o.x, p.y - o.y, p.z - o.z); else u.uOwnD.value.set(0, 0, 0); p ? o.set(p.x, p.y, p.z, r) : o.set(0, 0, 0, 0); u.uOwnY.value.set(y0, y1); u.uOwnK.value = k; }
   // Metering: read the smallest bloom level and take a centre-weighted log-average luminance
   meterTarget() { return this.bl[this.bl.length - 1]; }
   static logAvg(buf, w, h) { let s = 0, q = 0; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const o = (y * w + x) * 4, f = THREE.DataUtils.fromHalfFloat, l = .2126 * f(buf[o]) + .7152 * f(buf[o + 1]) + .0722 * f(buf[o + 2]); const u = (x + .5) / w - .5, v = (y + .5) / h - .46, k = Math.exp(-(u * u * 5 + v * v * 7)); s += k * Math.log2(l + 1e-4); q += k; } return s / q; }

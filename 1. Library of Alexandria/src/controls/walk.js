@@ -1,33 +1,47 @@
-// First-person walking: PointerLockControls + collision (walls, columns, furniture, people) + step height
+// On foot: first or third person, with collision, step height and jumping
 import * as THREE from 'three';
-import { PointerLockControls } from '../../vendor/three/PointerLockControls.js';
 import { DIM as D } from '../config.js';
+import { LIMIT, RAD } from './collide.js';
 
-const CELL = 3, RAD = .27, STEP = .42, BODY = 1.74;
-const LIMIT = { x0: -110.5, x1: 88, z0: D.quayZ + .75, z1: 60.5 };
+export const WALK = 1.75, RUN = 4.6; // m/s
+const JUMP = .55, G = 9.8, BACK = 3.6; // jump height; distance of the third-person camera
+const _b = new THREE.Vector3(), _q = new THREE.Vector3();
+export const look = (o, dx, dy) => { o.yaw -= dx * .004; o.pitch = Math.max(-1.45, Math.min(1.45, o.pitch - dy * .004)); };
 
-export class CollisionWorld {
-  constructor(solids) { this.g = new Map(); this.s = solids; solids.forEach((s, i) => { for (let a = Math.floor((s.x0 - 1) / CELL); a <= Math.floor((s.x1 + 1) / CELL); a++) for (let b = Math.floor((s.z0 - 1) / CELL); b <= Math.floor((s.z1 + 1) / CELL); b++) { if (Math.abs(a) > 45 || Math.abs(b) > 30) continue; const k = a * 1000 + b; (this.g.get(k) || this.g.set(k, []).get(k)).push(i); } }); }
-  near(x, z) { return this.g.get(Math.floor(x / CELL) * 1000 + Math.floor(z / CELL)) || []; }
-  ground(x, z, y) { let h = -Infinity; for (const i of this.near(x, z)) { const s = this.s[i]; if (s.stairRail) continue; const top = s.y1; if (top > y + STEP || top < h) continue; if (s.r) { if ((x - s.cx) ** 2 + (z - s.cz) ** 2 > s.r * s.r) continue; } else if (x < s.x0 - .06 || x > s.x1 + .06 || z < s.z0 - .06 || z > s.z1 + .06) continue; h = top; } return h === -Infinity ? 0 : h; }
-  resolve(p, y) { for (let it = 0; it < 3; it++) for (const i of this.near(p.x, p.z)) { const s = this.s[i]; if (s.y1 <= y + STEP || s.y0 >= y + BODY) continue;
-    if (s.r) { const dx = p.x - s.cx, dz = p.z - s.cz, d = Math.hypot(dx, dz), m = s.r + RAD; if (d < m && d > 1e-5) { p.x = s.cx + dx / d * m; p.z = s.cz + dz / d * m; } continue; }
-    const cx = Math.max(s.x0, Math.min(p.x, s.x1)), cz = Math.max(s.z0, Math.min(p.z, s.z1)); let dx = p.x - cx, dz = p.z - cz; const d2 = dx * dx + dz * dz; if (d2 >= RAD * RAD) continue;
-    if (d2 > 1e-8) { const d = Math.sqrt(d2); p.x = cx + dx / d * RAD; p.z = cz + dz / d * RAD; } else { const e = [p.x - s.x0, s.x1 - p.x, p.z - s.z0, s.z1 - p.z], m = e.indexOf(Math.min(...e)); if (m === 0) p.x = s.x0 - RAD; else if (m === 1) p.x = s.x1 + RAD; else if (m === 2) p.z = s.z0 - RAD; else p.z = s.z1 + RAD; } }
-    p.x = Math.max(LIMIT.x0, Math.min(LIMIT.x1, p.x)); p.z = Math.max(LIMIT.z0, Math.min(LIMIT.z1, p.z)); return p; }
+export class Walker {
+  constructor(cam, col, input, people, me) {
+    this.cam = cam; this.col = col; this.input = input; this.people = people; this.me = me; this.third = false;
+    this.feet = new THREE.Vector3(); this.vel = new THREE.Vector3(); this.yaw = 0; this.pitch = 0; this.y = 0; this.vy = 0; this.bob = 0; this.air = false; this.body = 0; this.step = 0; this.place(-66, 7, -1.35);
+  }
+  place(x, z, yaw = this.yaw, y = 0) { this.feet.set(x, y, z); this.col.resolve(this.feet, y); this.feet.y = this.y = this.col.ground(this.feet.x, this.feet.z, y + .3); this.yaw = yaw; this.pitch = 0; this.body = yaw + Math.PI; this.vel.set(0, 0, 0); this.vy = 0; this.air = false; }
+  // can someone stand here? (used when the bird lands and turns back into a person)
+  fits(p) { return p.x > LIMIT.x0 && p.x < LIMIT.x1 && p.z > LIMIT.z0 && p.z < LIMIT.z1 && !this.col.blocked(p.x, p.z, .2, p.y + .45, p.y + 1.7); }
+  // room for the body without being shoved aside (between a bench and a wall, say)
+  free(p) { const q = this.col.resolve(_q.copy(p), p.y); return Math.hypot(q.x - p.x, q.z - p.z) < .3 && !this.col.blocked(q.x, q.z, RAD - .1, p.y + .45, p.y + 1.7); }
+  enter() { this.cam.fov = 58; this.cam.updateProjectionMatrix(); this.show(); this.update(0); }
+  leave() { this.people.showVisitor(this.me, false); }
+  show() { this.people.showVisitor(this.me, true, this.third); }
+  drag(dx, dy) { look(this, dx, dy); }
+  press(c) { if (c === 'KeyC') { this.third = !this.third; this.body = this.yaw + Math.PI; this.show(); return true; } if (c === 'space' && !this.air) { this.air = true; this.vy = -Math.sqrt(2 * G * JUMP); } }
+  update(dt) {
+    dt = Math.min(dt, .05); const run = this.input.k.shift, sp = run ? RUN : WALK, [f, r] = this.input.move(), s = Math.sin(this.yaw), c = Math.cos(this.yaw), a = 1 - Math.exp(-dt * 9), v = this.vel, p = this.feet;
+    v.x += ((-s * f + c * r) * sp - v.x) * a; v.z += ((-c * f - s * r) * sp - v.z) * a; const x0 = p.x, z0 = p.z, n = Math.max(1, Math.ceil(Math.hypot(v.x, v.z) * dt / .12));
+    for (let i = 0; i < n && dt; i++) {
+      const x1 = p.x, y1 = p.y, z1 = p.z; p.x += v.x * dt / n; p.z += v.z * dt / n;
+      for (const o of this.people.list) { if (o === this.me) continue; const q = o.grp.position; if (Math.abs(q.y - p.y) > 1) continue; const dx = p.x - q.x, dz = p.z - q.z, m = .52, d = Math.hypot(dx, dz); if (d < m && d > 1e-4) { p.x = q.x + dx / d * m; p.z = q.z + dz / d * m; } }
+      if (!this.free(p)) { p.x = x1; p.z = z1; } this.col.resolve(p, p.y); const g = this.col.ground(p.x, p.z, p.y);
+      if (this.vy >= 0 && g >= p.y - (this.air ? 0 : .5)) { p.y = g; this.vy = 0; this.air = false; } else { this.air = true; if (this.vy < 0 && this.col.blocked(p.x, p.z, .2, p.y + 1.5, p.y + 1.85)) this.vy = 0; this.vy += G * dt / n; p.y -= this.vy * dt / n; if (this.vy >= 0 && p.y <= g) { p.y = g; this.vy = 0; this.air = false; } }
+      if (p.y < y1 && !this.free(p)) { p.y = y1; this.vy = 0; } // too narrow to drop into
+    }
+    const d = Math.hypot(p.x - x0, p.z - z0), v1 = dt ? d / dt : 0; this.y += (p.y - this.y) * (this.air ? 1 : 1 - Math.exp(-dt * 13)); this.bob += d * 2.35;
+    if (v1 > .25) { const t = Math.atan2(v.x, v.z), e = Math.atan2(Math.sin(t - this.body), Math.cos(t - this.body)); this.body += e * (1 - Math.exp(-dt * 11)); } else if (!this.third) this.body = this.yaw + Math.PI;
+    this.people.poseVisitor(this.me, p.x, this.y, p.z, this.body, v1, d, this.air, dt); const cam = this.cam; cam.up.set(0, 1, 0);
+    if (!this.third) { cam.position.set(p.x, this.y + D.eyeH + Math.sin(this.bob * 2) * .016 * Math.min(1, v1 / 1.6), p.z); cam.rotation.set(this.pitch, this.yaw, 0, 'YXZ'); return; }
+    chase(cam, this.col, _q.set(p.x, this.y + 1.42, p.z), this.yaw, this.pitch, BACK, .22);
+  }
 }
 
-const KEY = { KeyW: 'f', ArrowUp: 'f', KeyS: 'b', ArrowDown: 'b', KeyA: 'l', ArrowLeft: 'l', KeyD: 'r', ArrowRight: 'r', ShiftLeft: 'run', ShiftRight: 'run' };
-export class Walker {
-  constructor(camera, dom, solids, people) {
-    this.cam = camera; this.col = new CollisionWorld(solids); this.people = people; this.lock = new PointerLockControls(camera, dom); this.lock.pointerSpeed = .75; this.k = {}; this.feet = new THREE.Vector3(-60, 0, 3); this.vel = new THREE.Vector3(); this.y = 0; this.vy = 0; this.bob = 0; this.enabled = false;
-    addEventListener('keydown', (e) => { if (!this.enabled || !KEY[e.code] || e.ctrlKey || e.metaKey) return; if (e.code.startsWith('Arrow')) e.preventDefault(); this.k[KEY[e.code]] = true; }); addEventListener('keyup', (e) => { if (KEY[e.code]) this.k[KEY[e.code]] = false; }); addEventListener('blur', () => { this.k = {}; });
-  }
-  place(x, z, yaw = -Math.PI / 2, y = 0) { this.feet.set(x, y, z); this.feet.y = this.y = this.col.ground(x, z, y + .3); this.cam.rotation.set(0, yaw, 0, 'YXZ'); this.vel.set(0, 0, 0); this.sync(); }
-  sync() { const b = Math.sin(this.bob * 2) * .016 * Math.min(1, this.vel.length() / 1.6); this.cam.position.set(this.feet.x, this.y + D.eyeH + b, this.feet.z); }
-  update(dt) {
-    dt = Math.min(dt, .05); const k = this.k, sp = k.run ? 4.6 : 1.75; const f = (k.f ? 1 : 0) - (k.b ? 1 : 0), r = (k.r ? 1 : 0) - (k.l ? 1 : 0); const e = new THREE.Euler().setFromQuaternion(this.cam.quaternion, 'YXZ'), s = Math.sin(e.y), c = Math.cos(e.y); const l = Math.hypot(f, r) || 1; const tx = (-s * f + c * r) / l * sp, tz = (-c * f - s * r) / l * sp; const a = 1 - Math.exp(-dt * 9); this.vel.x += (tx - this.vel.x) * a; this.vel.z += (tz - this.vel.z) * a; const d = Math.hypot(this.vel.x, this.vel.z) * dt, n = Math.max(1, Math.ceil(d / .12));
-    for (let i = 0; i < n; i++) { this.feet.x += this.vel.x * dt / n; this.feet.z += this.vel.z * dt / n; for (const p of this.people || []) { const q = p.grp.position; if (Math.abs(q.y - this.feet.y) > 1) continue; const dx = this.feet.x - q.x, dz = this.feet.z - q.z, m = .52, dd = Math.hypot(dx, dz); if (dd < m && dd > 1e-4) { this.feet.x = q.x + dx / dd * m; this.feet.z = q.z + dz / dd * m; } } this.col.resolve(this.feet, this.feet.y); const g = this.col.ground(this.feet.x, this.feet.z, this.feet.y); if (g >= this.feet.y - .5) { this.feet.y = g; this.vy = 0; } else { this.vy += 9.8 * dt / n; this.feet.y = Math.max(g, this.feet.y - this.vy * dt / n); } }
-    this.y += (this.feet.y - this.y) * (1 - Math.exp(-dt * 13)); this.bob += d * 2.35; this.sync();
-  }
+// third-person camera: behind the figure, pulled in when a wall is in the way
+export function chase(cam, col, at, yaw, pitch, back, skin) {
+  const e = Math.max(-.30, Math.min(1.2, .10 - pitch)), c = Math.cos(e); _b.set(Math.sin(yaw) * c, Math.sin(e) + .10, Math.cos(yaw) * c); const len = _b.length() * back, room = Math.max(skin * .5, col.trace(at, _b.normalize(), len + skin) - skin); cam.position.copy(at).addScaledVector(_b, room); cam.rotation.set(pitch - .10, yaw, 0, 'YXZ');
 }

@@ -2,7 +2,7 @@
 
 English | [한국어](README-ko.md)
 
-A real-time 3D scene of the Library of Alexandria in the 3rd century BCE, under the Ptolemies, that you can walk through in the browser. It was made without Blender, Unreal Engine or any other 3D tool: every model, texture, light and person is generated in code when the page loads. The scene itself uses no image or 3D model files, and its only third-party code is three.js r188, included in `vendor/three/`.
+A real-time 3D scene of the Library of Alexandria in the 3rd century BCE, under the Ptolemies, that runs in the browser. Look at it from the air, walk through it, or fly around it as a pigeon. It was made without Blender, Unreal Engine or any other 3D tool: every model, texture, light, person and sound is generated in code when the page loads. The scene itself uses no image, audio or 3D model files, and its only third-party code is three.js r188, included in `vendor/three/`.
 
 [![The great reading hall, a frame from the 60-second fly-through](media/poster.jpg)](https://protocol314.github.io/Realistic-Building-Renderings/1.%20Library%20of%20Alexandria/media/flythrough-60s.mp4)
 
@@ -26,15 +26,20 @@ A desktop browser with WebGL2 and a dedicated GPU is recommended. The first visi
 
 | Feature | How to use it |
 |---|---|
-| Walk | Press **Walk** to start. WASD or arrow keys to move, mouse to look, Shift to run, Esc to release. Click the scene to continue after a pause |
+| Overview | The page opens here. Drag to circle the library, scroll to zoom towards the pointer, right-drag to slide |
+| Walk | Press the **person** at the bottom left. WASD or arrow keys to walk, Shift to run, Space to jump, drag to look, C for first or third person |
+| Fly as a pigeon | Press the **bird**. WASD or arrow keys to fly, Space to climb, Shift to sink, drag to look, C for first or third person. Top speed is 9.2 m/s, twice a person's running speed. Let go of the keys near a surface and the bird lands |
 | Fly-through | Press **Fly-through** to play the 60-second route from the harbour to the reading hall |
+| Sound | Wind, birds and a murmuring crowd start with your first click or key press. The speaker button turns them off |
 | Time of day | Late afternoon, noon or sunset |
 | Save video | **Record live** captures the 60 seconds as they play (MediaRecorder). **High-quality render** computes 1080p at 24 fps frame by frame and saves a WebM file (WebCodecs; Chrome or Edge) |
 | Language | The button at the top right switches between English and Korean |
 
-Walking needs a keyboard and mouse. On a phone, only the fly-through is available.
+Press the same icon again to return to the overview. Switching from the bird to the person near the ground sets you down on that spot.
 
-Add `?time=noon`, `?time=golden`, `?mode=walk` or `?lang=ko` to the address to start in that state.
+On a touch screen, drag to look and pinch to zoom. When walking or flying, hold a second finger on the screen to move ahead.
+
+Add `?time=noon`, `?time=golden`, `?mode=walk`, `?mode=bird`, `?mode=film` or `?lang=ko` to the address to start in that state.
 
 ## Structure
 
@@ -45,9 +50,10 @@ src/main.js               start-up, mode switching, recording
 src/i18n.js               interface text: English source, Korean translation
 src/core/                 renderer, sky and atmosphere, shadows, indirect light, materials, post-processing
 src/textures/             PBR maps drawn on Canvas
-src/world/                architecture, columns and capitals, stacks and objects, terrain and sea, city, planting, dust
+src/world/                architecture, columns and capitals, stacks and objects, terrain and sea, city, planting, pigeon, dust
 src/people/               body and clothing generation (web worker), motion
-src/controls/walk.js      first-person movement, collision, step height
+src/controls/             overview, walking, pigeon flight, collision, keyboard, mouse and touch input
+src/audio/                wind, birds and crowd synthesis (web worker), mixing by location
 src/cinema/               fly-through path, exposure, recording
 docs/RESEARCH.md          evidence and design assumptions
 media/                    fly-through video, vertical Short and still for this page

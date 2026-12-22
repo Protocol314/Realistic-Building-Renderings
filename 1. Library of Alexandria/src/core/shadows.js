@@ -52,7 +52,7 @@ export class SunShadows {
       for (const m of meshes) m.visible = m.userData.show !== false && (m.userData.shadowMax === undefined || i <= m.userData.shadowMax) && (m.userData.shadowMin === undefined || i >= m.userData.shadowMin) && !m.userData.noShadow;
       thin([.60, .38, .22, .12][i]); r.render(this.scene, this.cams[i]);
     }
-    thin(1); for (const m of meshes) { m.material = m.userData._mat; m.visible = m.userData.show !== false; }
+    thin(1); for (const m of meshes) { m.material = m.userData._mat; m.visible = m.userData.show !== false && !m.userData.shadowOnly; } // shadowOnly: your own body in first person
     this.rt.scissorTest = false; r.autoClear = prevAuto; this.dirty = false;
   }
 }
@@ -62,7 +62,7 @@ uniform highp sampler2D uShadow; uniform mat4 uCsm[4]; uniform vec4 uCsmInfo[4];
 float ign(vec2 p){ return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715)))); }
 float ignT(vec2 p){ return ign(p+5.588238*mod(uFrame,64.)); }
 int csmPick(vec3 wp, out vec3 c){
-  for(int i=0;i<4;i++){ c=(uCsm[i]*vec4(wp,1.)).xyz; vec2 q=(c.xy-vec2(float(i-2*(i/2)),float(i/2))*.5)*2.; if(all(greaterThan(q,vec2(.02)))&&all(lessThan(q,vec2(.98)))) return i; }
+  for(int i=0;i<4;i++){ c=(uCsm[i]*vec4(wp,1.)).xyz; vec2 q=(c.xy-vec2(float(i-2*(i/2)),float(i/2))*.5)*2.; if(all(greaterThan(q,vec2(.02)))&&all(lessThan(q,vec2(.98)))&&c.z<.998) return i; } /* past its far plane a cascade knows nothing: use the next one */
   return -1; }
 float shadowHard(vec3 wp){ vec3 c; int i=csmPick(wp,c); if(i<0) return 1.; return textureLod(uShadow,c.xy,0.).r < c.z-.00002 ? 0.:1.; }
 float sunShadow(vec3 wp, vec3 n, vec3 sun, vec2 frag){
