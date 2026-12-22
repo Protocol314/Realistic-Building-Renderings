@@ -6,7 +6,7 @@ A real-time 3D scene of the Library of Alexandria in the 3rd century BCE, under 
 
 [![The great reading hall, a frame from the 60-second fly-through](media/poster.jpg)](https://protocol314.github.io/Realistic-Building-Renderings/1.%20Library%20of%20Alexandria/media/flythrough-60s.mp4)
 
-**[Open the live scene](https://protocol314.github.io/Realistic-Building-Renderings/1.%20Library%20of%20Alexandria/)** · **[Watch the 60-second fly-through](https://protocol314.github.io/Realistic-Building-Renderings/1.%20Library%20of%20Alexandria/media/flythrough-60s.mp4)** (1080p, 48 MB)
+**[Open the live scene](https://protocol314.github.io/Realistic-Building-Renderings/1.%20Library%20of%20Alexandria/)** · **[Watch the 60-second fly-through](https://protocol314.github.io/Realistic-Building-Renderings/1.%20Library%20of%20Alexandria/media/flythrough-60s.mp4)** (1080p, 48 MB) · **[Watch the 24-second vertical Short](https://protocol314.github.io/Realistic-Building-Renderings/1.%20Library%20of%20Alexandria/media/short-9x16.mp4)** (1080×1920, with music)
 
 No plan of the library and no confirmed remains survive. The [research notes](docs/RESEARCH.md) separate what rests on evidence from what is assumed.
 
@@ -50,7 +50,7 @@ src/people/               body and clothing generation (web worker), motion
 src/controls/walk.js      first-person movement, collision, step height
 src/cinema/               fly-through path, exposure, recording
 docs/RESEARCH.md          evidence and design assumptions
-media/                    fly-through video and still for this page
+media/                    fly-through video, vertical Short and still for this page
 ```
 
 ## Realism review

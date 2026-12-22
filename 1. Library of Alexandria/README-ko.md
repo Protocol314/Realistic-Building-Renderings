@@ -6,7 +6,7 @@
 
 [![대열람실, 60초 플라이스루의 한 장면](media/poster.jpg)](https://protocol314.github.io/Realistic-Building-Renderings/1.%20Library%20of%20Alexandria/media/flythrough-60s.mp4)
 
-**[장면 열기](https://protocol314.github.io/Realistic-Building-Renderings/1.%20Library%20of%20Alexandria/?lang=ko)** · **[60초 플라이스루 영상 보기](https://protocol314.github.io/Realistic-Building-Renderings/1.%20Library%20of%20Alexandria/media/flythrough-60s.mp4)** (1080p, 48 MB)
+**[장면 열기](https://protocol314.github.io/Realistic-Building-Renderings/1.%20Library%20of%20Alexandria/?lang=ko)** · **[60초 플라이스루 영상 보기](https://protocol314.github.io/Realistic-Building-Renderings/1.%20Library%20of%20Alexandria/media/flythrough-60s.mp4)** (1080p, 48 MB) · **[24초 세로 쇼츠 보기](https://protocol314.github.io/Realistic-Building-Renderings/1.%20Library%20of%20Alexandria/media/short-9x16.mp4)** (1080×1920, 배경음악 포함)
 
 도서관의 도면이나 확인된 유구는 남아 있지 않습니다. 무엇이 기록에 근거하고 무엇이 가정인지는 [고증 노트](docs/RESEARCH-ko.md)에 나눠 적었습니다.
 
@@ -50,7 +50,7 @@ src/people/               인체와 옷감 생성(웹 워커), 동작
 src/controls/walk.js      1인칭 이동, 충돌, 계단 높이 보정
 src/cinema/               플라이스루 동선, 노출, 녹화
 docs/RESEARCH-ko.md       고증과 설계 가정
-media/                    플라이스루 영상과 이 문서에 쓴 정지 화면
+media/                    플라이스루 영상, 세로 쇼츠, 이 문서에 쓴 정지 화면
 ```
 
 ## 사실감 판정
