@@ -16,6 +16,8 @@
 |---|---|---|
 | 1 | 알렉산드리아 도서관, 기원전 3세기 | [장면 열기](https://protocol314.github.io/Realistic-Building-Renderings/1.%20Library%20of%20Alexandria/?lang=ko) · [60초 영상](https://protocol314.github.io/Realistic-Building-Renderings/1.%20Library%20of%20Alexandria/media/flythrough-60s.mp4) · [설명](https://github.com/Protocol314/Realistic-Building-Renderings/blob/main/1.%20Library%20of%20Alexandria/README-ko.md) |
 
+알렉산드리아 도서관은 블렌더도 언리얼 엔진도 3D 모델 파일도 없이 코드만으로 만들었습니다. Claude Opus 5.6에 준 프롬프트 하나로 시작해 AI 심사위원 두 명의 지적을 열 차례 받으며 고쳤고, 작업에는 세 시간쯤 걸렸습니다.
+
 폴더마다 빌드 과정 없이 실행되는 독립된 정적 사이트입니다. WebGL2를 지원하는 데스크톱 브라우저와 외장 GPU를 권합니다.
 
 ## 프롬프트에 담긴 내용

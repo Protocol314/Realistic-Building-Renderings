@@ -2,7 +2,7 @@
 
 English | [한국어](README-ko.md)
 
-A real-time 3D scene of the Library of Alexandria in the 3rd century BCE, under the Ptolemies, that you can walk through in the browser. Every model, texture, light and person is generated in code when the page loads. The scene itself uses no image or 3D model files, and its only third-party code is three.js r188, included in `vendor/three/`.
+A real-time 3D scene of the Library of Alexandria in the 3rd century BCE, under the Ptolemies, that you can walk through in the browser. It was made without Blender, Unreal Engine or any other 3D tool: every model, texture, light and person is generated in code when the page loads. The scene itself uses no image or 3D model files, and its only third-party code is three.js r188, included in `vendor/three/`.
 
 [![The great reading hall, a frame from the 60-second fly-through](media/poster.jpg)](https://protocol314.github.io/Realistic-Building-Renderings/1.%20Library%20of%20Alexandria/media/flythrough-60s.mp4)
 
@@ -55,7 +55,9 @@ media/                    fly-through video and still for this page
 
 ## Realism review
 
-Ten frames were taken from the fly-through and walking views and shown to two AI reviewers who were not told how they had been made. Each was asked whether a frame was real footage or CG, and whatever they pointed out was then fixed. This was repeated ten times. **In all ten rounds, every frame was judged to be CG.** The goal of having every part pass as real was not met.
+This scene tests how far code alone can go, with no 3D tool, no scanned assets and nothing but a browser tab to run in. It began with a single prompt to Claude Opus 5.6 and was refined over ten rounds of feedback, about three hours of work in total, not counting waits for usage limits.
+
+In each round, ten frames from the fly-through and walking views were shown to two AI reviewers who were not told how they had been made. The reviewers judged whether each frame was real footage or CG and pointed out what gave it away, and those points were then fixed. The objects on a desk and the colonnade came closest to real footage. All ten rounds ended with every frame recognised as CG, so passing for real footage is still an open goal.
 
 The table gives each reviewer's confidence that the frame is CG in the last round (reviewer 1 / 2). Lower is closer to real footage.
 
@@ -67,4 +69,4 @@ The table gives each reviewer's confidence that the frame is CG in the last roun
 | Obelisks and front | 96 / 95 | Reading hall, central axis | 98 / 97 |
 | Stacks | 97 / 95 | Reading hall (walking) | 98 / 97 |
 
-The remaining giveaways were the people (stiff poses, simple hair and hands), trees whose leaves read as flat cards, the sea's waves, and repeated columns and furniture.
+The parts that still need the most work are the people (stiff poses, simple hair and hands), trees whose leaves read as flat cards, the sea's waves, and repeated columns and furniture.
