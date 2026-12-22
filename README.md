@@ -14,7 +14,7 @@ A collection of reusable prompt templates (English & Korean) for generating phot
 
 | # | Building | Links |
 |---|---|---|
-| 1 | Library of Alexandria, 3rd century BCE | [Live scene](https://protocol314.github.io/Realistic-Building-Renderings/1.%20Library%20of%20Alexandria/) · [60-second video](https://protocol314.github.io/Realistic-Building-Renderings/1.%20Library%20of%20Alexandria/media/flythrough-60s.mp4) · [Details](1.%20Library%20of%20Alexandria/README.md) |
+| 1 | Library of Alexandria, 3rd century BCE | [Live scene](https://protocol314.github.io/Realistic-Building-Renderings/1.%20Library%20of%20Alexandria/) · [60-second video](https://protocol314.github.io/Realistic-Building-Renderings/1.%20Library%20of%20Alexandria/media/flythrough-60s.mp4) · [Details](https://github.com/Protocol314/Realistic-Building-Renderings/blob/main/1.%20Library%20of%20Alexandria/README.md) |
 
 Each folder is a self-contained static site with no build step. A desktop browser with WebGL2 and a dedicated GPU is recommended.
 

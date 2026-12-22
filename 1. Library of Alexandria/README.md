@@ -20,7 +20,7 @@ python -m http.server 8000
 
 It also runs on GitHub Pages as is. All paths are relative, so it works from a subfolder.
 
-A desktop browser with WebGL2 and a dedicated GPU is recommended. The first visit takes about a minute, because the folds of everyone's clothing are simulated. The result is stored in the browser, so later visits take around 10 seconds.
+A desktop browser with WebGL2 and a dedicated GPU is recommended. The first visit can take up to a minute, because the folds of everyone's clothing are simulated. The result is stored in the browser, so later visits take around 10 seconds.
 
 ## Controls
 
