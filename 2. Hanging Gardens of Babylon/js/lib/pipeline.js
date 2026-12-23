@@ -141,9 +141,9 @@ export class Pipeline {
   jitter(i) { const c = this.camera; c.setViewOffset(this.w, this.h, halton(i % 64 + 1, 2) - .5, halton(i % 64 + 1, 3) - .5, this.w, this.h); }
   // render the scene once -> this.hdr
   scenePass(sun, opts = {}) {
-    const r = this.renderer, c = this.camera, f = this.frame++; SHARED.uFrame.value = f; this.cu.uFrameN.value = f; c.updateMatrixWorld();
-    this.shadows.render(c, sun, this.meshes, opts.all);
-    this.jitter(f); r.setRenderTarget(this.g); r.setClearColor(0, 0); r.clear(); r.render(this.scene, c); c.clearViewOffset();
+    const r = this.renderer, c = this.camera, f = this.frame++; SHARED.uFrame.value = f; this.cu.uFrameN.value = f; this.scene.updateMatrixWorld(); this.scene.userData.tick = f;
+    this.shadows.render(c, sun, this.meshes, opts.all, this.batches); this.batches.pick(0, c);
+    this.jitter(f); r.setRenderTarget(this.g); r.setClearColor(0, 0); r.clear(); { const a = r.autoClear, D = this.preMats ||= [...new Set(this.pre.children.map((m) => m.material))]; r.autoClear = false; for (const m of D) { m.polygonOffset = true; m.polygonOffsetFactor = m.polygonOffsetUnits = 1; } r.render(this.pre, c); for (const m of D) m.polygonOffset = false; r.render(this.scene, c); r.autoClear = a; } c.clearViewOffset();
     // use the jittered projection matrix for reconstruction
     this.jitter(f); const u = this.cu; u.tDepth.value = this.g.depthTexture; u.uProj.value.copy(c.projectionMatrix); u.uInvProj.value.copy(c.projectionMatrixInverse); u.uInvView.value.copy(c.matrixWorld); u.uCam.value.setFromMatrixPosition(c.matrixWorld); c.clearViewOffset(); c.updateProjectionMatrix();
     const [t0, t1, t2, t3] = this.g.textures; const fs = this.fs;

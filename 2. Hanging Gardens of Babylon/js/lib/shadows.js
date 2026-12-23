@@ -6,7 +6,7 @@ const _v = new THREE.Vector3(), _f = new THREE.Vector3(), _m = new THREE.Matrix4
 
 export class SunShadows {
   constructor(renderer, scene, size) {
-    this.renderer = renderer; this.scene = scene; this.cams = []; this.frame = 0;
+    this.renderer = renderer; this.scene = scene; this.cams = []; this.frame = 0; this.far = new THREE.Vector3(1e6, 0, 0);
     for (let i = 0; i < 4; i++) { const c = new THREE.OrthographicCamera(-R[i], R[i], R[i], -R[i], 0, 1); c.matrixAutoUpdate = true; this.cams.push(c); }
     this.uniforms = {
       uShadow: { value: null },
@@ -37,20 +37,20 @@ export class SunShadows {
     this.uniforms.uCsm.value[i].set(.25, 0, 0, .25 + ox, 0, .25, 0, .25 + oy, 0, 0, .5, .5, 0, 0, 0, 1).multiply(cam.projectionMatrix).multiply(cam.matrixWorldInverse);
     this.uniforms.uCsmInfo.value[i].set(tx, .25 / r, cam.far, r);
   }
-  render(camera, sun, meshes, all) {
+  render(camera, sun, meshes, all, batches) {
     const r = this.renderer; camera.getWorldDirection(_f);
-    const n = this.frame++; const full = all || this.dirty;
+    const n = this.frame++, jump = !this.last || this.last.distanceToSquared(camera.position) > 9; (this.last ||= new THREE.Vector3()).copy(camera.position); const full = all || this.dirty || jump; // after a cut every cascade belongs to the old place
     const prevAuto = r.autoClear; r.autoClear = false; r.setRenderTarget(this.rt);
     for (const m of meshes) { m.userData._mat = m.material; m.material = m.userData.depthMat; }
-    const S = this.size; if (!this.leaf) this.leaf = [...new Set(meshes.map((m) => m.geometry).filter((g) => g.userData.leaf))]; const thin = (k) => { for (const g of this.leaf) { const c = g.userData.leaf; g.setDrawRange(0, k >= 1 ? Infinity : Math.ceil(g.index.count / c * k) * c); } };
+    const S = this.size; if (!this.leaf) this.leaf = [...new Set([...meshes.map((m) => m.geometry), ...batches.list.map((b) => b.g)].filter((g) => g.userData.leaf))]; const thin = (k) => { for (const g of this.leaf) { const c = g.userData.leaf; g.setDrawRange(0, k >= 1 ? Infinity : Math.ceil(g.index.count / c * k) * c); } };
     for (let i = 0; i < 4; i++) {
-      if (!full && ((i === 1 && n % 3) || (i === 2 && n % 6 !== 1) || (i === 3 && n % 30 !== 17))) continue; /* far cascades take turns updating; their matrices are frozen with them, so shadows stay aligned */
+      if (!full && i !== (n % 2 ? [1, 2, 1, this.far.distanceToSquared(camera.position) > 150 ? 3 : 2][(n % 8) >> 1] : 0)) continue; /* one cascade per frame, the nearest every other time and the widest only after moving on, so all frames cost the same; the matrices are frozen with them and shadows stay aligned */ if (i === 3) this.far.copy(camera.position);
       const center = camera.position.clone().addScaledVector(_f, R[i] * (i === 3 ? 0 : .72));
       this.fit(i, center, R[i], sun);
       this.rt.viewport.set((i % 2) * S, (i >> 1) * S, S, S); this.rt.scissor.copy(this.rt.viewport); this.rt.scissorTest = true;
       r.setRenderTarget(this.rt); r.clear(true, true, false);
       for (const m of meshes) m.visible = m.userData.show !== false && (m.userData.shadowMax === undefined || i <= m.userData.shadowMax) && (m.userData.shadowMin === undefined || i >= m.userData.shadowMin) && !m.userData.noShadow;
-      thin((all ? [.60, .38, .22, .12] : [.42, .26, .16, .10])[i]); r.render(this.scene, this.cams[i]);
+      thin((all ? [.60, .38, .22, .12] : [.42, .26, .16, .10])[i]); r.render(this.scene, this.cams[i]); batches.pick(i + 1, this.cams[i]); r.render(batches.scenes[i + 1], this.cams[i]);
     }
     thin(1); for (const m of meshes) { m.material = m.userData._mat; m.visible = m.userData.show !== false && !m.userData.shadowOnly; } // shadowOnly: your own body in first person
     this.rt.scissorTest = false; r.autoClear = prevAuto; this.dirty = false;

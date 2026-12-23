@@ -9,7 +9,7 @@ import { applyCamera, zoomOf } from './flythrough-recorder.js';
 export const STATIONS = {
   river: { pos: [-186, 1.2, 64], look: [-14, 10.6, -3], fov: 25 }, forecourt: { pos: [-55.4, 1.7, 29], look: [-22, 7.4, 3], fov: 46 }, gate: { pos: [-52, 1.72, 9.5], look: [-33, 4.6, -.5], fov: 42, t: 32 }, glaze: { pos: [-40.2, 1.7, 7.6], look: [-34.6, 2.6, 4.6], fov: 34, ap: .004, t: 18 },
   machine: { pos: [-16.2, 1.72, -5.4], look: [-9.6, 3.5, 2.4], fov: 52, ap: .003 }, gallery: { pos: [-16.0, 6.7, 38.5], look: [-16.7, 6.35, 20], fov: 42, ap: .003, t: 56 }, walk: { pos: [-16.5, 11.66, 2.2], look: [-16.3, 11.15, 18], fov: 43, ap: .003 }, gardener: { pos: [-24.4, 6.45, 6.9], look: [-27.6, 5.9, 13.6], fov: 34, ap: .004, t: 10 },
-  cascade: { pos: [-22.75, 6.42, 31.1], look: [-20.5, 6.45, 28.55], fov: 50, ap: .002 }, retreat: { pos: [25.0, 26.76, 4.8], look: [14, 25.9, -2.5], fov: 45, ap: .003 }, brick: { pos: [-31.7, 1.6, 24.35], look: [-30.1, 1.98, 26.75], fov: 46, ap: .004 }, leaves: { pos: [-24.35, 6.78, 19.56], look: [-23.63, 6.89, 19.88], fov: 33, ap: .005 },
+  cascade: { pos: [-22.75, 6.42, 31.1], look: [-20.5, 6.45, 28.55], fov: 50, ap: .002 }, retreat: { pos: [25.0, 26.76, 4.8], look: [14, 25.9, -2.5], fov: 45, ap: .003 }, brick: { pos: [-31.7, 1.6, 24.35], look: [-30.1, 1.98, 26.75], fov: 46, ap: .004 }, leaves: { pos: [-24.56, 7.03, -25.2], look: [-23.79, 7.07, -24.88], fov: 33, ap: .005 },
 };
 
 export class Audit {

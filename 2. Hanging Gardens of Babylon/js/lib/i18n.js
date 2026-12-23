@@ -9,7 +9,7 @@ const KO = {
   'Late afternoon': '늦은 오후', 'Noon': '한낮', 'Dusk': '황혼', 'Torchlight': '횃불 켠 밤',
   'Save the 60-second fly-through as a video': '플라이스루 60초를 영상으로 저장',
   'Record live': '실시간 녹화', 'Records 60 seconds exactly as it plays on screen.': '화면에 재생되는 그대로 60초 동안 녹화합니다.',
-  'High-quality render': '고품질 렌더', '1920×1080 at 24 fps. Takes several minutes, because motion blur and depth of field are computed for every frame.': '1920×1080, 24fps. 모션블러와 심도를 계산하므로 몇 분 걸립니다.',
+  'High-quality render': '고품질 렌더', '1920×1080 at 60 fps. Takes 15 to 20 minutes on a laptop with an RTX 4060, because motion blur and depth of field are computed for every frame.': '1920×1080, 60fps. 프레임마다 모션블러와 심도를 계산하므로 RTX 4060 노트북에서 15~20분 걸립니다.',
   'Close': '닫기',
   'Getting ready': '준비 중', 'Making materials': '재질을 만드는 중', 'Terraces and galleries': '테라스와 회랑', 'River and city': '강과 도시', 'Planting': '식생',
   'Water and objects': '수로와 소품', 'People': '인물', 'Preparing shaders': '셰이더를 준비하는 중', 'Sky and atmosphere': '하늘과 대기', 'Bouncing light': '빛 반사 계산',

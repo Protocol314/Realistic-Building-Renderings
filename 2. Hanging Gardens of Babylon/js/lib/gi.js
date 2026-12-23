@@ -93,10 +93,10 @@ export class GlobalIllumination {
     Object.assign(t, { format: THREE.RGBAFormat, type: THREE.UnsignedByteType, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, unpackAlignment: 1 }); t.needsUpdate = true;
   }
 
-  renderSun(scene, sun, meshes) {
+  renderSun(scene, sun, meshes, batches) {
     const c = this.sunCam; c.position.set(-3, 8, 0).addScaledVector(sun, 230); c.lookAt(-3, 8, 0); c.updateMatrixWorld(); c.updateProjectionMatrix();
     for (const m of meshes) { m.userData._mat = m.material; m.material = m.userData.depthMat; m.visible = !m.userData.noShadow; }
-    this.renderer.setRenderTarget(this.sunRT); this.renderer.clear(); this.renderer.render(scene, c);
+    this.renderer.setRenderTarget(this.sunRT); this.renderer.clear(); scene.updateMatrixWorld(); this.renderer.render(scene, c); const auto = this.renderer.autoClear; this.renderer.autoClear = false; this.renderer.render(batches.all(), c); this.renderer.autoClear = auto;
     for (const m of meshes) { m.material = m.userData._mat; m.visible = m.userData.show !== false; }
     return new THREE.Matrix4().set(.5, 0, 0, .5, 0, .5, 0, .5, 0, 0, .5, .5, 0, 0, 0, 1).multiply(c.projectionMatrix).multiply(c.matrixWorldInverse);
   }
@@ -115,8 +115,8 @@ export class GlobalIllumination {
       { blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.OneFactor, transparent: true });
   }
 
-  async bake({ scene, meshes, sky, sun, lamps, lampColor, onStep }) {
-    const sunMat = this.renderSun(scene, sun, meshes);
+  async bake({ scene, meshes, batches, sky, sun, lamps, lampColor, onStep }) {
+    const sunMat = this.renderSun(scene, sun, meshes, batches);
     this.prepare();
     const u = this.mat.uniforms; u.uSunMat.value.copy(sunMat); u.uSky.value = sky.target.texture; u.uSun.value.copy(sun); u.uSunCol.value.copy(sky.sunColor);
     u.uLampCol.value.copy(lampColor); u.uGroundE.value.set(3, 3.5, 4.4).multiplyScalar(sky.level); for (let i = 0; i < NL; i++) { const l = lamps[i]; l ? u.uLamp.value[i].set(l.x, l.y, l.z, l.i) : u.uLamp.value[i].set(0, 0, 0, 0); }

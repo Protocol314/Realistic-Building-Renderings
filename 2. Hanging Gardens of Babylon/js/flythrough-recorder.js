@@ -2,12 +2,12 @@
 // details -> royal retreat. Real-time capture with MediaRecorder, or a frame-by-frame render with motion blur and depth of field (WebCodecs)
 import * as THREE from 'three';
 
-export const DURATION = 60, FPS = 24, CUTS = [10, 20, 26, 33, 40, 48, 54]; // times at which the shot changes
+export const DURATION = 60, FPS = 60, CUTS = [10, 20, 26, 33, 40, 48, 54]; // times at which the shot changes
 export const zoomOf = (cam) => .4142 / Math.tan(cam.fov * Math.PI / 360); // how much closer a lens brings things, for the detail switch of the planting
 // t (s), position, look-at point, field of view, lens radius (m)
 const K = [
   [0, [-188, 1.2, 66], [-14, 10.6, -3], 25, .002], [5, [-181, 1.25, 59], [-14, 10.6, -3], 25.4, .002], [10, [-174, 1.3, 52], [-14, 10.8, -3], 26, .002],
-  [10, [-56.4, 1.78, 12.6], [-34, 4.6, -.6], 42, .002], [15, [-51.8, 1.76, 9.6], [-33, 4.7, -.5], 42, .002], [20, [-46.6, 1.74, 6.4], [-31, 4.7, -.4], 43, .002],
+  [10, [-55.8, 1.78, 8.8], [-34, 4.6, -.6], 42, .002], [15, [-51.4, 1.76, 7.4], [-33, 4.7, -.5], 42, .002], [20, [-46.6, 1.74, 5.8], [-31, 4.7, -.4], 43, .002],
   [20, [-31.6, 1.72, .22], [-13.6, 2.5, 0], 46, .002], [26, [-24.6, 1.72, .12], [-13.6, 2.9, 0], 48, .002],
   [26, [-16.6, 1.70, -5.9], [-9.7, 2.9, 2.3], 50, .003], [33, [-15.6, 1.74, -4.6], [-9.7, 4.2, 2.5], 51, .003],
   [33, [-16.0, 6.70, 38.5], [-16.7, 6.35, 20], 42, .003], [40, [-16.1, 6.68, 33.5], [-16.7, 6.35, 15], 43, .003],
@@ -41,10 +41,10 @@ export function exposure(t) { const x = Math.max(0, Math.min(DURATION - 1e-3, t)
 
 // Fly-through exposure curves (EV) per time of day, one array per shot, sampled about every 1.5 s. Measured again with ?meter
 export const CURVES = {
-  afternoon: [[-1.09, -1.09, -1.08, -1.08, -1.07, -1.07, -1.07, -1.07], [-0.99, -0.98, -0.97, -0.95, -0.94, -0.92, -0.89, -0.86], [0.59, 0.59, 0.67, 0.7, 0.7], [1.05, 1.08, 1.11, 1.13, 1.16, 1.18], [1.73, 1.73, 1.64, 1.52, 1.5, 1.57], [0.06, -0.04, -0.11, -0.14, -0.18, -0.19, -0.2], [-0.51, -0.5, -0.49, -0.48, -0.47], [-1.02, -1.03, -1.02, -1.03, -1.04]],
-  noon: [[-0.97, -0.97, -0.96, -0.95, -0.95, -0.94, -0.94, -0.94], [-0.89, -0.87, -0.85, -0.81, -0.76, -0.71, -0.66, -0.6], [0.31, 0.21, 0.38, 0.45, 0.45], [0.7, 0.7, 0.7, 0.7, 0.7, 0.7], [1.59, 1.6, 1.59, 1.56, 1.53, 1.56], [-0.14, -0.23, -0.29, -0.31, -0.33, -0.32, -0.33], [-0.9, -0.9, -0.9, -0.9, -0.89], [-0.85, -0.87, -0.9, -0.92, -0.93]],
-  dusk: [[-0.11, -0.11, -0.1, -0.1, -0.1, -0.09, -0.09, -0.09], [0.19, 0.19, 0.18, 0.17, 0.15, 0.14, 0.12, 0.11], [1.41, 1.66, 1.97, 2.05, 2.05], [2.44, 2.48, 2.52, 2.56, 2.58, 2.62], [2.5, 2.68, 2.75, 2.66, 2.58, 2.59], [1.43, 1.35, 1.28, 1.23, 1.19, 1.17, 1.15], [1.02, 1, 0.99, 1, 1], [0.26, 0.23, 0.21, 0.21, 0.22]],
-  night: [[6.32, 6.34, 6.35, 6.35, 6.35, 6.35, 6.35, 6.35], [6.11, 6.08, 6.06, 6.05, 6.05, 6.07, 6.09, 6.09], [4.95, 4.41, 4.02, 3.96, 4.11], [4.51, 4.55, 4.57, 4.54, 4.54, 4.59], [6.35, 6.35, 6.35, 6.35, 6.35, 6.35], [6.34, 6.31, 6.25, 6.24, 6.2, 6.14, 6.09], [6.35, 6.35, 6.35, 6.35, 6.35], [5.19, 5.25, 5.37, 5.46, 5.49]]
+  afternoon: [[-1.09, -1.085, -1.08, -1.076, -1.071, -1.067, -1.067, -1.065], [-0.956, -0.946, -0.932, -0.916, -0.899, -0.886, -0.873, -0.858], [0.591, 0.597, 0.672, 0.699, 0.7], [1.059, 1.083, 1.117, 1.149, 1.175, 1.199], [1.498, 1.576, 1.528, 1.422, 1.382, 1.43], [0.106, 0.041, -0.04, -0.107, -0.18, -0.239, -0.273], [-0.611, -0.623, -0.638, -0.645, -0.656], [-0.979, -0.984, -0.972, -0.978, -0.991]],
+  noon: [[-0.968, -0.961, -0.956, -0.951, -0.946, -0.941, -0.937, -0.934], [-0.848, -0.823, -0.79, -0.754, -0.716, -0.678, -0.641, -0.606], [0.32, 0.218, 0.376, 0.447, 0.45], [0.696, 0.699, 0.7, 0.7, 0.7, 0.7], [1.6, 1.6, 1.6, 1.6, 1.6, 1.6], [-0.153, -0.218, -0.281, -0.337, -0.41, -0.476, -0.517], [-0.987, -1.002, -1.022, -1.028, -1.031], [-0.782, -0.807, -0.837, -0.863, -0.879]],
+  dusk: [[-0.103, -0.095, -0.095, -0.088, -0.083, -0.084, -0.082, -0.076], [0.153, 0.146, 0.138, 0.127, 0.119, 0.109, 0.098, 0.092], [1.409, 1.664, 1.965, 2.047, 2.05], [2.442, 2.47, 2.512, 2.555, 2.583, 2.609], [2.571, 2.658, 2.693, 2.599, 2.506, 2.498], [1.464, 1.416, 1.35, 1.296, 1.223, 1.147, 1.094], [0.932, 0.914, 0.885, 0.878, 0.868], [0.333, 0.305, 0.283, 0.268, 0.266]],
+  night: [[6.35, 6.345, 6.336, 6.345, 6.35, 6.35, 6.35, 6.35], [6.124, 6.112, 6.086, 6.042, 6.04, 6.102, 6.134, 6.136], [4.942, 4.406, 4.024, 3.964, 4.113], [4.504, 4.552, 4.59, 4.616, 4.638, 4.638], [6.35, 6.35, 6.35, 6.35, 6.35, 6.35], [6.349, 6.334, 6.29, 6.274, 6.233, 6.138, 6.068], [6.35, 6.346, 6.337, 6.331, 6.329], [5.228, 5.285, 5.398, 5.488, 5.52]]
 };
 
 // ---- export ----
@@ -53,7 +53,7 @@ export function save(blob, name) { const a = document.createElement('a'); a.href
 
 export class LiveRecorder {
   constructor(canvas) { this.canvas = canvas; }
-  start() { this.mime = pickMime(); if (!this.mime) throw new Error('This browser does not support MediaRecorder video capture.'); this.chunks = []; this.stream = this.canvas.captureStream(30); this.rec = new MediaRecorder(this.stream, { mimeType: this.mime, videoBitsPerSecond: 24e6 }); this.rec.ondataavailable = (e) => { if (e.data.size) this.chunks.push(e.data); }; this.rec.start(1000); }
+  start() { this.mime = pickMime(); if (!this.mime) throw new Error('This browser does not support MediaRecorder video capture.'); this.chunks = []; this.stream = this.canvas.captureStream(); /* every picture that is drawn, no other rhythm on top */ this.rec = new MediaRecorder(this.stream, { mimeType: this.mime, videoBitsPerSecond: 24e6 }); this.rec.ondataavailable = (e) => { if (e.data.size) this.chunks.push(e.data); }; this.rec.start(1000); }
   stop() { return new Promise((res) => { this.rec.onstop = () => { this.stream.getTracks().forEach((t) => t.stop()); res(new Blob(this.chunks, { type: this.mime.split(';')[0] })); }; this.rec.stop(); }); }
 }
 
@@ -67,9 +67,9 @@ export function muxWebM(frames, w, h, fps, codec = 'V_VP9') {
   const head = el(0x1A45DFA3, [uint(0x4286, 1), uint(0x42F7, 1), uint(0x42F2, 4), uint(0x42F3, 8), str(0x4282, 'webm'), uint(0x4287, 4), uint(0x4285, 2)]); const info = el(0x1549A966, [uint(0x2AD7B1, 1000000), str(0x4D80, 'hanging-gardens'), str(0x5741, 'hanging-gardens'), f64(0x4489, frames.length * 1000 / fps)]); const tracks = el(0x1654AE6B, [el(0xAE, [uint(0xD7, 1), uint(0x73C5, 1), uint(0x83, 1), str(0x86, codec), uint(0x23E383, Math.round(1e9 / fps)), el(0xE0, [uint(0xB0, w), uint(0xBA, h)])])]); const parts = [info, tracks]; const cues = []; let off = info.length + tracks.length, cl = null, base = 0; const flush = () => { if (!cl) return; const c = el(0x1F43B675, cl); parts.push(c); off += c.length; cl = null; };
   frames.forEach((f, i) => { const ts = Math.round(i * 1000 / fps); if (f.key || !cl) { flush(); base = ts; cl = [uint(0xE7, ts)]; if (f.key) cues.push(el(0xBB, [uint(0xB3, ts), el(0xB7, [uint(0xF7, 1), uint(0xF1, off)])])); } cl.push(el(0xA3, cat([Uint8Array.from([0x81, ...num(ts - base, 2), f.key ? 0x80 : 0]), f.data]))); }); flush(); parts.push(el(0x1C53BB6B, cues)); return new Blob([head, el(0x18538067, parts)], { type: 'video/webm' });
 }
-export async function renderOffline({ canvas, w, h, spp = 10, t0 = 0, t1 = DURATION, bitrate = 36e6, renderFrame, onProgress, signal }) {
+export async function renderOffline({ canvas, w, h, spp = 8, t0 = 0, t1 = DURATION, bitrate = 36e6, renderFrame, onProgress, signal }) {
   if (typeof VideoEncoder === 'undefined') throw new Error('High-quality render needs a browser with WebCodecs (Chrome or Edge).');
   const cfg = { codec: 'vp09.00.51.08', width: w, height: h, bitrate, framerate: FPS, latencyMode: 'quality' }; const frames = []; let err = null; const enc = new VideoEncoder({ output: (c) => { const d = new Uint8Array(c.byteLength); c.copyTo(d); frames.push({ key: c.type === 'key', data: d }); }, error: (e) => { err = e; } }); if (!(await VideoEncoder.isConfigSupported(cfg)).supported) throw new Error('No VP9 encoder is available.'); enc.configure(cfg); const n = Math.round((t1 - t0) * FPS);
-  for (let i = 0; i < n; i++) { if (signal?.aborted || err) break; renderFrame(t0 + i / FPS, spp); const f = new VideoFrame(canvas, { timestamp: i * 1e6 / FPS, duration: 1e6 / FPS }); enc.encode(f, { keyFrame: i % 48 === 0 }); f.close(); while (enc.encodeQueueSize > 4) await new Promise((r) => setTimeout(r, 4)); if (i % 2 === 0) { onProgress?.(i / n); await new Promise((r) => setTimeout(r, 0)); } }
+  for (let i = 0; i < n; i++) { if (signal?.aborted || err) break; renderFrame(t0 + i / FPS, spp); const f = new VideoFrame(canvas, { timestamp: i * 1e6 / FPS, duration: 1e6 / FPS }); enc.encode(f, { keyFrame: i % FPS === 0 }); f.close(); while (enc.encodeQueueSize > 4) await new Promise((r) => setTimeout(r, 4)); if (i % 2 === 0) { onProgress?.(i / n); await new Promise((r) => setTimeout(r, 0)); } }
   await enc.flush(); enc.close(); if (err) throw err; if (signal?.aborted) return null; return muxWebM(frames, w, h, FPS);
 }

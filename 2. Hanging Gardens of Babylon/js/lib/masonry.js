@@ -18,13 +18,15 @@ export function lines(a, b, seg, r) { const l = b - a; if (r * 2.2 >= l) return 
 const even = (a, b, seg) => { const n = max(1, Math.round((b - a) / seg)); return Array.from({ length: n + 1 }, (_, i) => a + (b - a) * i / n); };
 
 export class Skin { // collects displaced patches into one geometry
-  constructor(amp = .018) { this.P = []; this.N = []; this.U = []; this.I = []; this.amp = amp; }
+  // joined: points move by a field that does not depend on the face they belong to, so faces that meet at a corner stay closed
+  constructor(amp = .018, joined = false) { this.P = []; this.N = []; this.U = []; this.I = []; this.amp = amp; this.joined = joined; }
   // fn(u, v) -> [x,y,z, nx,ny,nz, (s,t)] : the undamaged surface
   patch(us, vs, fn, amp = this.amp) {
     const { P, N, U, I } = this, v0 = P.length / 3, e = .06;
     for (const v of vs) for (const u of us) {
       const q = fn(u, v); let [x, y, z, a, b, c] = q; const l = hypot(a, b, c) || 1; a /= l; b /= l; c /= l;
-      if (amp) { const d = swell(x, y, z), gx = (swell(x + e, y, z) - d) / e, gy = (swell(x, y + e, z) - d) / e, gz = (swell(x, y, z + e) - d) / e, t = gx * a + gy * b + gz * c; x += a * d * amp; y += b * d * amp; z += c * d * amp; a -= (gx - t * a) * amp; b -= (gy - t * b) * amp; c -= (gz - t * c) * amp; const m = hypot(a, b, c); a /= m; b /= m; c /= m; }
+      if (amp && this.joined) { const f = (x, y, z) => [swell(x, y, z), swell(x + 17.3, y + 3.1, z - 9.7)], [p, q] = f(x, y, z), g = [f(x + e, y, z), f(x, y + e, z), f(x, y, z + e)].map(([u, w]) => ((u - p) * a + (w - q) * c) / e), t = g[0] * a + g[1] * b + g[2] * c; x += p * amp; z += q * amp; a -= (g[0] - t * a) * amp; b -= (g[1] - t * b) * amp; c -= (g[2] - t * c) * amp; const m = hypot(a, b, c); a /= m; b /= m; c /= m; }
+      else if (amp) { const d = swell(x, y, z), gx = (swell(x + e, y, z) - d) / e, gy = (swell(x, y + e, z) - d) / e, gz = (swell(x, y, z + e) - d) / e, t = gx * a + gy * b + gz * c; x += a * d * amp; y += b * d * amp; z += c * d * amp; a -= (gx - t * a) * amp; b -= (gy - t * b) * amp; c -= (gz - t * c) * amp; const m = hypot(a, b, c); a /= m; b /= m; c /= m; }
       P.push(x, y, z); N.push(a, b, c); U.push(q[6] ?? u, q[7] ?? v);
     }
     const n = us.length, m = vs.length, mid = v0 + (m >> 1) * n - (m > 1 ? n : 0) + max(0, (n >> 1) - 1), A = mid, B = mid + 1, C = mid + n;
@@ -74,9 +76,9 @@ export function vaultGeom({ axis, c, a, y, h, from, to, seg = .4, amp = .02 }) {
 export function lunette({ axis, at, dir, c, a, y0, y, h, seg = .4 }) { a += .06; h += .06; const S = new Skin(.015), n = 14; const p = (u, v) => { const t = u * 2 - 1, top = y + h * sqrt(max(0, 1 - t * t)), Y = y0 + (top - y0) * v; return axis === 'z' ? [c + a * t, Y, at, 0, 0, dir] : [at, Y, c + a * t, dir, 0, 0]; }; return S.patch(even(0, 1, 1 / n), even(0, 1, seg / (y + h - y0)), p).geom(); }
 
 // one baked brick with chipped corners (bricks of Nebuchadnezzar: 33 x 33 x 8.5 cm). Origin at the centre
-export function brickGeom(seed, w = .33, h = .085, d = .165, { seg = .11, r = .009 } = {}) {
+export function brickGeom(seed, w = .33, h = .085, d = .165, { seg = .11, r = .009, skip = 'z-' } = {}) { // skip: the face bedded in the wall; loose bricks need all six
   const S = new Skin(0), R = rng(seed), chips = Array.from({ length: 2 + floor(R() * 3) }, () => { const s = [R() < .5 ? -1 : 1, R() < .5 ? -1 : 1, 1], n = [s[0] * (.5 + R()), s[1] * (.5 + R()), s[2] * (.5 + R())], l = hypot(...n), q = n.map((v) => v / l); return [q, abs(q[0]) * w / 2 + abs(q[1]) * h / 2 + abs(q[2]) * d / 2 - (.006 + R() * R() * .034)]; });
-  S.box(-w / 2, -h / 2, -d / 2, w / 2, h / 2, d / 2, { seg, r, amp: 0, skip: 'z-' }); const P = S.P, N = S.N, o = seed * 3.7;
+  S.box(-w / 2, -h / 2, -d / 2, w / 2, h / 2, d / 2, { seg, r, amp: 0, skip }); const P = S.P, N = S.N, o = seed * 3.7;
   for (let i = 0; i < P.length; i += 3) { const k = .0022 * n3(P[i] * 19 + o, P[i + 1] * 23, P[i + 2] * 19) + .0012 * n3(P[i] * 61 + o, P[i + 1] * 61, P[i + 2] * 61); for (let c = 0; c < 3; c++) P[i + c] += N[i + c] * k; for (const [q, e] of chips) { const m = P[i] * q[0] + P[i + 1] * q[1] + P[i + 2] * q[2] - e + .003 * n3(P[i] * 90 + o, P[i + 1] * 90, P[i + 2] * 90); if (m > 0) for (let c = 0; c < 3; c++) { P[i + c] -= q[c] * m; N[i + c] += q[c] * 1.6; } } }
   const g = S.geom(); g.normalizeNormals(); return g;
 }

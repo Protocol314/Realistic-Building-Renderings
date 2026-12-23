@@ -13,7 +13,7 @@ export class Atmosphere {
     const c = e.sky.sunColor; e.sunLight.color.copy(c); e.sunLight.intensity = 1; SHARED.uSunE.value.copy(c); SHARED.uSunDirW.value.copy(e.sun);
     SHARED.uDark.value = t.lamps > .5 ? 1 : 0; for (const l of this.lamps) l.i = l.full * (t.lamps > .5 ? 1 : l.day); this.lampCol = SHARED.uLampCol.value.setRGB(1.0, .46, .145, THREE.LinearSRGBColorSpace).multiplyScalar(t.lamps); this.pick(e.camera.position, true);
     e.pipe.haze = t.haze / 2.6 / 5200; e.pipe.stars = t.night ? .02 : 0; e.pipe.dust = t.air;
-    await e.gi.bake({ scene: e.scene, meshes: e.meshes, sky: e.sky, sun: e.sun, lamps: this.lamps, lampColor: this.lampCol, onStep: (k) => onStep('Bouncing light', k) }); e.shadows.dirty = true; e.pipe.reset = true;
+    await e.gi.bake({ scene: e.scene, meshes: e.meshes, batches: e.batches, sky: e.sky, sun: e.sun, lamps: this.lamps, lampColor: this.lampCol, onStep: (k) => onStep('Bouncing light', k) }); e.shadows.dirty = true; e.pipe.reset = true;
   }
   // the shaders take a few torches directly: those that matter most from here
   pick(p, force) { if (!force && this.at && this.at.distanceToSquared(p) < .25) return; (this.at = this.at || new THREE.Vector3()).copy(p); const l = this.lamps.map((q) => [q, ((q.x - p.x) ** 2 + (q.y - p.y) ** 2 * 1.6 + (q.z - p.z) ** 2) / q.i]).sort((a, b) => a[1] - b[1]); for (let i = 0; i < LAMPS; i++) { const v = SHARED.uLampPos.value[i], q = l[i]?.[0]; if (!q || !this.time?.lamps) { v.set(0, 0, 0, 0); continue; } const lim = l[LAMPS]?.[1] ?? 1e9, k = Math.min(1, (lim - l[i][1]) / (lim * .25 + 1)); v.set(q.x, q.y, q.z, q.i * k); v.f = q; } }

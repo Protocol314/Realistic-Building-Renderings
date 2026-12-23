@@ -2,6 +2,7 @@
 // The same calls register colliders (solids), so walking collision and GI voxelisation share the same dimensions.
 import * as THREE from 'three';
 import { depthMaterial } from './materials.js';
+import { Batches } from './batch.js';
 
 const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _p = new THREE.Vector3(), _s = new THREE.Vector3();
 export function xf(x, y, z, ry = 0, sx = 1, sy = sx, sz = sx, rx = 0, rz = 0) { return new THREE.Matrix4().compose(_p.set(x, y, z), _q.setFromEuler(_e.set(rx, ry, rz, 'YXZ')), _s.set(sx, sy, sz)); }
@@ -41,9 +42,8 @@ export function moldGeom(prof, path, y, { closed = false, flip = false } = {}) {
 }
 
 export class Builder {
-  constructor(scene, mats) { this.scene = scene; this.M = mats; this.b = new Map(); this.ins = new Map(); this.solids = []; this.meshes = []; this.zone = 'x'; this.opt = {}; this.lods = []; }
-  // opt.lod = [from, to]: distance range in which a batch is drawn, so plants near the camera get every leaf and distant ones a lighter model
-  lod(p, k = 1) { for (const m of this.lods) { const d = m.userData.at.distanceTo(p) / k, [a, c] = m.userData.lod; m.visible = m.userData.show = d >= a && d < c; } }
+  constructor(scene, mats) { this.scene = scene; this.M = mats; this.b = new Map(); this.ins = new Map(); this.solids = []; this.meshes = []; this.zone = 'x'; this.opt = {}; this.batches = new Batches(scene); this.pre = new THREE.Scene(); this.pre.matrixAutoUpdate = this.pre.matrixWorldAutoUpdate = false; }
+  // opt.lod = [from, to]: distance range in which a part is drawn, so plants near the camera get every leaf and distant ones a lighter model
   add(mat, g, m = null) { if (g?.geom) g = g.geom(); if (!g?.attributes) throw new Error('No geometry for ' + mat + ' in ' + this.zone); const k = this.zone + '|' + mat; if (!this.b.has(k)) this.b.set(k, { mat, list: [], opt: { ...this.opt } }); this.b.get(k).list.push({ g, m }); return this; }
   box(mat, x0, y0, z0, x1, y1, z1, bev = .012) { return this.add(mat, chamferBox(x1 - x0, y1 - y0, z1 - z0, bev), xf((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2)); }
   boxT(mat, w, h, d, m, bev = .008) { return this.add(mat, chamferBox(w, h, d, bev), m); }
@@ -51,13 +51,16 @@ export class Builder {
   cyl(x, z, r, y0, y1, albedo, o = {}) { this.solids.push({ x0: x - r, x1: x + r, z0: z - r, z1: z + r, y0, y1, r, cx: x, cz: z, albedo, ...o }); return this; }
   wall(mat, x0, y0, z0, x1, y1, z1, albedo, bev) { this.box(mat, x0, y0, z0, x1, y1, z1, bev); return this.solid(x0, y0, z0, x1, y1, z1, albedo); }
   inst(key, g, mat, m, color) { const k = this.zone + '|' + key; if (!this.ins.has(k)) this.ins.set(k, { g, mat, list: [], cols: [], opt: { ...this.opt } }); const e = this.ins.get(k); e.list.push(m); if (color) e.cols.push(color); return this; }
+  oneSided(m) { const d = m.userData.depthMat, s = m.material.side; if (d.side === s) return d; const k = d.uuid + s, C = this.dm ||= new Map(); if (!C.has(k)) { const c = d.clone(); c.onBeforeCompile = d.onBeforeCompile; c.customProgramCacheKey = d.customProgramCacheKey; c.side = s; C.set(k, c); } return C.get(k); }
   molding(mat, prof, path, y, o) { return this.add(mat, moldGeom(prof, path, y, o)); }
   register(mesh, opt = {}) { mesh.userData.depthMat = opt.depthMat || depthMaterial(mesh.material); Object.assign(mesh.userData, opt); this.meshes.push(mesh); this.scene.add(mesh); return mesh; }
   build() {
-    for (const { mat, list, opt } of this.b.values()) { const m = new THREE.Mesh(mergeGeoms(list), typeof mat === 'string' ? this.M[mat] : mat); if (!m.material) throw new Error('Missing material: ' + mat); m.matrixAutoUpdate = false; this.register(m, opt); }
-    for (const [k, { g, mat, list, cols, opt }] of this.ins) { const mt = typeof mat === 'string' ? this.M[mat] : mat; if (!mt) throw new Error('Missing material: ' + k); /* split large, widely scattered batches by zone so parts outside the view and shadow regions are skipped whole */
-      const tri = (g.index ? g.index.count : g.attributes.position.count) / 3 * list.length, cell = opt.lod ? 15 : 26, parts = new Map(); list.forEach((x, i) => { const q = tri > 45000 || opt.lod ? Math.floor(x.elements[12] / cell) + ',' + Math.floor(x.elements[14] / cell) : ''; const p = parts.get(q); if (p) p.push(i); else parts.set(q, [i]); });
-      for (const ids of parts.values()) { const m = new THREE.InstancedMesh(g, mt, ids.length); ids.forEach((s, i) => m.setMatrixAt(i, list[s])); if (cols.length) ids.forEach((s, i) => m.setColorAt(i, cols[s])); m.computeBoundingSphere(); if (opt.lod) { { const c = m.userData.at = new THREE.Vector3(); for (const s of ids) c.add(new THREE.Vector3().setFromMatrixPosition(list[s])); c.multiplyScalar(1 / ids.length); } this.lods.push(m); } m.matrixAutoUpdate = false; m.name = k; this.register(m, opt); } }
+    for (const { mat, list, opt } of this.b.values()) { const m = new THREE.Mesh(mergeGeoms(list), typeof mat === 'string' ? this.M[mat] : mat); if (!m.material) throw new Error('Missing material: ' + mat); m.matrixAutoUpdate = false; this.register(m, opt);
+      // walls and floors go into the depth buffer first and are shaded last, so nothing hidden behind them, and no wall behind leaves, is shaded in vain
+      if (!opt.noShadow && !m.material.userData.wind) { const q = new THREE.Mesh(m.geometry, this.oneSided(m)); /* same sides as the picture itself */ q.matrixAutoUpdate = q.matrixWorldAutoUpdate = false; this.pre.add(q); m.renderOrder = 200; } }
+    // copies of the same part from all zones go into one batch
+    const kinds = new Map(); for (const [k, { g, mat, list, cols, opt }] of this.ins) { const m = typeof mat === 'string' ? this.M[mat] : mat; if (!m) throw new Error('Missing material: ' + k); const id = [g.id, m.id, opt.lod, opt.shadowMin, opt.shadowMax, !!opt.noShadow, !!cols.length].join('|'), e = kinds.get(id); if (e) { for (const x of list) e.list.push(x); for (const x of cols) e.cols.push(x); } else kinds.set(id, { g, m, list: [...list], cols: [...cols], opt }); }
+    for (const { g, m, list, cols, opt } of kinds.values()) this.batches.add(g, m, depthMaterial(m), list, cols, opt);
     this.b.clear(); this.ins.clear(); return this;
   }
 }
