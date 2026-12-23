@@ -4,9 +4,9 @@ English | [한국어](README-ko.md)
 
 A real-time 3D scene of the Library of Alexandria in the 3rd century BCE, under the Ptolemies, that runs in the browser. Look at it from the air, walk through it, or fly around it as a pigeon. It was made without Blender, Unreal Engine or any other 3D tool: every model, texture, light, person and sound is generated in code when the page loads. The scene itself uses no image, audio or 3D model files, and its only third-party code is three.js r188, included in `vendor/three/`.
 
-[![The great reading hall, a frame from the 60-second fly-through](media/poster.jpg)](https://protocol314.github.io/Realistic-Building-Renderings/1.%20Library%20of%20Alexandria/media/flythrough-60s.mp4)
+[![A pigeon flying down the great reading hall, a frame from the 60-second tour](media/poster.jpg)](https://protocol314.github.io/Realistic-Building-Renderings/1.%20Library%20of%20Alexandria/media/tour-60s.mp4)
 
-**[Open the live scene](https://protocol314.github.io/Realistic-Building-Renderings/1.%20Library%20of%20Alexandria/)** · **[Watch the 60-second fly-through](https://protocol314.github.io/Realistic-Building-Renderings/1.%20Library%20of%20Alexandria/media/flythrough-60s.mp4)** (1080p, 48 MB) · **[Watch the 24-second vertical Short](https://protocol314.github.io/Realistic-Building-Renderings/1.%20Library%20of%20Alexandria/media/short-9x16.mp4)** (1080×1920, with music)
+**[Open the live scene](https://protocol314.github.io/Realistic-Building-Renderings/1.%20Library%20of%20Alexandria/)** · **[Watch the 60-second tour](https://protocol314.github.io/Realistic-Building-Renderings/1.%20Library%20of%20Alexandria/media/tour-60s.mp4)** (1080p, 60 MB, with music) · **[Watch the 24-second vertical Short](https://protocol314.github.io/Realistic-Building-Renderings/1.%20Library%20of%20Alexandria/media/short-9x16.mp4)** (1080×1920, with music)
 
 No plan of the library and no confirmed remains survive. The [research notes](docs/RESEARCH.md) separate what rests on evidence from what is assumed.
 
@@ -56,7 +56,7 @@ src/controls/             overview, walking, pigeon flight, collision, keyboard,
 src/audio/                wind, birds and crowd synthesis (web worker), mixing by location
 src/cinema/               fly-through path, exposure, recording
 docs/RESEARCH.md          evidence and design assumptions
-media/                    fly-through video, vertical Short and still for this page
+media/                    60-second tour, vertical Short and still for this page
 ```
 
 ## Realism review

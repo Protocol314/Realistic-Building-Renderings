@@ -46,17 +46,17 @@ export function buildArchitecture(b) {
   const cm = { base: 'colM', shaft: 'colM', cap: 'capital', alb: ALB.marble };
   for (const z of D.porchZ) column('cor', D.porchX, z, PY, D.porchColH, D.porchColD, cm); for (const s of [-1, 1]) column('cor', D.porchX + 3.0, s * 8.3, PY, D.porchColH, D.porchColD, cm);
   for (const s of [-1, 1]) { b.wall('colM', fx - .35, PY, s * 8.3 - .42, fx + .1, PY + D.porchColH - 1.05, s * 8.3 + .42, ALB.marble, .02); b.box('trimIn', fx - .45, PY + D.porchColH - 1.05, s * 8.3 - .52, fx + .1, PY + D.porchColH, s * 8.3 + .52, .04); }
-  gablePorch({ x0: D.porchX - .47, x1: fx + .2, hz: 8.3 + .47, y: PY + D.porchColH, eh: 1.95, rise: 2.75, back: fx, ceil: true });
+  gablePorch({ x0: D.porchX - .47, x1: fx + .2, hz: 8.3 + .47, y: PY + D.porchColH, eh: 1.95, rise: 2.75, back: fx, ceil: true, rear: true });
 
   // gabled porch roof (shared by the propylon and the reading hall front)
-  function gablePorch({ x0, x1, hz, y, eh, rise, back, ceil }) {
+  function gablePorch({ x0, x1, hz, y, eh, rise, back, ceil, rear }) {
     b.box('trimIn', x0, y, -hz, x0 + .94, y + eh * .62, hz, .01); for (const s of [-1, 1]) b.box('trimIn', x0, y, s > 0 ? hz - .94 : -hz, x1, y + eh * .62, s > 0 ? hz : -hz + .94, .01);
     b.molding('trimIn', entablature(eh), [[x1, hz], [x0, hz], [x0, -hz], [x1, -hz]], y); b.solid(x0, y, -hz, x1, y + eh * .9, hz, ALB.marble);
     const dent = once('dent' + eh, () => chamferBox(.085 * eh, .085 * eh, .06 * eh, .006)), md = once('mod' + eh, () => chamferBox(.24 * eh, .055 * eh, .075 * eh, .012)); const dy = y + eh * .735, my = y + eh * .775;
     for (let z = -hz - .05; z <= hz + .05; z += .098 * eh) b.inst('dent' + eh, dent, 'trimIn', xf(x0 - .085 * eh, dy, z)); for (let z = -hz - .2; z <= hz + .21; z += (2 * hz + .4) / Math.round((2 * hz + .4) / (.24 * eh))) b.inst('mod' + eh, md, 'trimIn', xf(x0 - .20 * eh, my, z));
     for (const s of [-1, 1]) for (let x = x0; x < x1; x += .098 * eh) { b.inst('dent' + eh, dent, 'trimIn', xf(x, dy, s * (hz + .085 * eh), Math.PI / 2)); } for (const s of [-1, 1]) for (let x = x0; x < x1; x += .24 * eh) b.inst('mod' + eh, md, 'trimIn', xf(x, my, s * (hz + .20 * eh), Math.PI / 2));
     // pediment face
-    const by = y + eh, ov = .39 * eh, sl = Math.atan2(rise, hz + ov), L = Math.hypot(rise, hz + ov); const sh = new THREE.Shape(); const tz = hz + ov * .93; sh.moveTo(-tz, 0); sh.lineTo(tz, 0); sh.lineTo(0, rise * tz / (hz + ov)); const ty = new THREE.ExtrudeGeometry(sh, { depth: .5, bevelEnabled: false }); ty.rotateY(-Math.PI / 2); b.add('tymp', ty, xf(x0 + .62, by - .02, 0));
+    const by = y + eh, ov = .39 * eh, sl = Math.atan2(rise, hz + ov), L = Math.hypot(rise, hz + ov); const sh = new THREE.Shape(); const tz = hz + ov * .93; sh.moveTo(-tz, 0); sh.lineTo(tz, 0); sh.lineTo(0, rise * tz / (hz + ov)); const ty = new THREE.ExtrudeGeometry(sh, { depth: .5, bevelEnabled: false }); ty.rotateY(-Math.PI / 2); b.add('tymp', ty, xf(x0 + .62, by - .02, 0)); if (rear) { b.add('wall', ty.clone(), xf(back + .38, by + .32, 0)); b.box('wall', back - .12, by - .05, -hz, back + .38, by + .34, hz, .01); } // seen from the courtyard roofs
     const rk = [[.62, -.02], [.10, -.02], [.10, .05], [.02, .10], [-.42 * eh * .8, .12], [-.42 * eh * .8, .24], [-.44 * eh * .8, .26], [-.47 * eh * .8, .32], [-.53 * eh * .8, .40], [-.54 * eh * .8, .46], [-.10, .43], [.62, .30]]; for (const s of [-1, 1]) { const g = moldGeom(rk.map(([o, h]) => [-o, h]), [[0, -.02], [0, L + .10]], 0, { flip: true }); b.add('trimIn', g, new THREE.Matrix4().makeTranslation(x0 + .5, by, s * (hz + ov)).multiply(xf(0, 0, 0, s > 0 ? Math.PI : 0, 1, 1, 1, -sl)).multiply(s > 0 ? new THREE.Matrix4().makeScale(-1, 1, 1) : new THREE.Matrix4())); }
     // roof planes
     for (const s of [-1, 1]) roof({ along: 'x', a0: x0 - .22, a1: back + .4, c0: s * (hz + ov + .02), c1: 0, y0: by + .46, y1: by + rise + .50 });

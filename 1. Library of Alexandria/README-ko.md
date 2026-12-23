@@ -4,9 +4,9 @@
 
 기원전 3세기 프톨레마이오스 왕조 시기의 알렉산드리아 도서관을 브라우저에서 보는 실시간 3D 장면입니다. 하늘에서 내려다보고, 직접 걸어 다니고, 비둘기가 되어 날아다닐 수 있습니다. 블렌더나 언리얼 엔진 같은 3D 도구 없이, 모델, 텍스처, 조명, 인물, 소리를 전부 실행할 때 코드로 만듭니다. 장면 자체는 이미지, 음원, 3D 모델 파일을 쓰지 않고, 외부 코드는 `vendor/three/`에 넣어 둔 three.js r188뿐입니다.
 
-[![대열람실, 60초 플라이스루의 한 장면](media/poster.jpg)](https://protocol314.github.io/Realistic-Building-Renderings/1.%20Library%20of%20Alexandria/media/flythrough-60s.mp4)
+[![대열람실을 나는 비둘기, 60초 소개 영상의 한 장면](media/poster.jpg)](https://protocol314.github.io/Realistic-Building-Renderings/1.%20Library%20of%20Alexandria/media/tour-60s.mp4)
 
-**[장면 열기](https://protocol314.github.io/Realistic-Building-Renderings/1.%20Library%20of%20Alexandria/?lang=ko)** · **[60초 플라이스루 영상 보기](https://protocol314.github.io/Realistic-Building-Renderings/1.%20Library%20of%20Alexandria/media/flythrough-60s.mp4)** (1080p, 48 MB) · **[24초 세로 쇼츠 보기](https://protocol314.github.io/Realistic-Building-Renderings/1.%20Library%20of%20Alexandria/media/short-9x16.mp4)** (1080×1920, 배경음악 포함)
+**[장면 열기](https://protocol314.github.io/Realistic-Building-Renderings/1.%20Library%20of%20Alexandria/?lang=ko)** · **[60초 소개 영상 보기](https://protocol314.github.io/Realistic-Building-Renderings/1.%20Library%20of%20Alexandria/media/tour-60s.mp4)** (1080p, 60 MB, 배경음악 포함) · **[24초 세로 쇼츠 보기](https://protocol314.github.io/Realistic-Building-Renderings/1.%20Library%20of%20Alexandria/media/short-9x16.mp4)** (1080×1920, 배경음악 포함)
 
 도서관의 도면이나 확인된 유구는 남아 있지 않습니다. 무엇이 기록에 근거하고 무엇이 가정인지는 [고증 노트](docs/RESEARCH-ko.md)에 나눠 적었습니다.
 
@@ -56,7 +56,7 @@ src/controls/             전경, 걷기, 비둘기 비행, 충돌, 키보드·�
 src/audio/                바람, 새, 웅성거림 합성(웹 워커), 위치에 따른 음량 조절
 src/cinema/               플라이스루 동선, 노출, 녹화
 docs/RESEARCH-ko.md       고증과 설계 가정
-media/                    플라이스루 영상, 세로 쇼츠, 이 문서에 쓴 정지 화면
+media/                    60초 소개 영상, 세로 쇼츠, 이 문서에 쓴 정지 화면
 ```
 
 ## 사실감 판정
