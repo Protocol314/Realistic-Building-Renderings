@@ -1,0 +1,75 @@
+// The 60-second fly-through and its export: river bank -> forecourt and gate -> water-lifting room -> galleries -> garden walk -> people and
+// details -> royal retreat. Real-time capture with MediaRecorder, or a frame-by-frame render with motion blur and depth of field (WebCodecs)
+import * as THREE from 'three';
+
+export const DURATION = 60, FPS = 24, CUTS = [10, 20, 26, 33, 40, 48, 54]; // times at which the shot changes
+export const zoomOf = (cam) => .4142 / Math.tan(cam.fov * Math.PI / 360); // how much closer a lens brings things, for the detail switch of the planting
+// t (s), position, look-at point, field of view, lens radius (m)
+const K = [
+  [0, [-188, 1.2, 66], [-14, 10.6, -3], 25, .002], [5, [-181, 1.25, 59], [-14, 10.6, -3], 25.4, .002], [10, [-174, 1.3, 52], [-14, 10.8, -3], 26, .002],
+  [10, [-56.4, 1.78, 12.6], [-34, 4.6, -.6], 42, .002], [15, [-51.8, 1.76, 9.6], [-33, 4.7, -.5], 42, .002], [20, [-46.6, 1.74, 6.4], [-31, 4.7, -.4], 43, .002],
+  [20, [-31.6, 1.72, .22], [-13.6, 2.5, 0], 46, .002], [26, [-24.6, 1.72, .12], [-13.6, 2.9, 0], 48, .002],
+  [26, [-16.6, 1.70, -5.9], [-9.7, 2.9, 2.3], 50, .003], [33, [-15.6, 1.74, -4.6], [-9.7, 4.2, 2.5], 51, .003],
+  [33, [-16.0, 6.70, 38.5], [-16.7, 6.35, 20], 42, .003], [40, [-16.1, 6.68, 33.5], [-16.7, 6.35, 15], 43, .003],
+  [40, [-16.5, 11.66, 2.2], [-16.3, 11.15, 18], 43, .003], [48, [-16.5, 11.62, 8.0], [-16.3, 11.1, 24], 44, .003],
+  [48, [-24.75, 6.52, 5.5], [-27.4, 5.95, 13.4], 35, .005], [54, [-24.6, 6.44, 7.2], [-27.8, 5.92, 13.8], 32, .005],
+  [54, [25.8, 26.78, 5.2], [14.6, 25.9, -2.2], 45, .003], [60, [23.9, 26.75, 4.2], [13.2, 25.9, -3.0], 45, .003],
+];
+const herm = (a, b, ma, mb, h, u) => { const u2 = u * u, u3 = u2 * u; return a * (2 * u3 - 3 * u2 + 1) + ma * h * (u3 - 2 * u2 + u) + b * (-2 * u3 + 3 * u2) + mb * h * (u3 - u2); };
+const get = [(k) => k[1][0], (k) => k[1][1], (k) => k[1][2], (k) => k[2][0], (k) => k[2][1], (k) => k[2][2], (k) => k[3], (k) => k[4]];
+// do not blend velocity across a cut
+const slopes = get.map((g) => K.map((k, i) => { const p = i > 0 && K[i - 1][0] < k[0] ? i - 1 : i, q = i < K.length - 1 && K[i + 1][0] > k[0] ? i + 1 : i; return i === K.length - 1 ? 0 : (g(K[q]) - g(K[p])) / (K[q][0] - K[p][0]); }));
+export function sample(t, o = {}) {
+  t = Math.max(0, Math.min(DURATION, t)); let i = 0; while (i < K.length - 2 && t >= K[i + 1][0]) i++; const h = K[i + 1][0] - K[i][0], u = (t - K[i][0]) / h; const v = get.map((g, q) => herm(g(K[i]), g(K[i + 1]), slopes[q][i], slopes[q][i + 1], h, u));
+  // handheld sway grows slightly as the move passes from crane to steadicam
+  const hand = .25 + .75 * Math.min(1, Math.max(0, (t - 10) / 10)); const n = (a, b) => Math.sin(t * a + b) * .5 + Math.sin(t * a * 1.93 + b * 1.7) * .3 + Math.sin(t * a * 3.7 + b * 2.9) * .12; o.pos = (o.pos || new THREE.Vector3()).set(v[0] + n(1.1, 1) * .018 * hand, v[1] + (n(1.7, 2) * .014 + Math.sin(t * 9.6) * .003) * hand, v[2] + n(.9, 4) * .018 * hand); const d = Math.hypot(v[3] - v[0], v[4] - v[1], v[5] - v[2]); o.look = (o.look || new THREE.Vector3()).set(v[3] + n(1.3, 6) * .0026 * d * hand, v[4] + n(1.6, 8) * .0024 * d * hand, v[5] + n(1.2, 9) * .0026 * d * hand); o.fov = v[6]; o.ap = Math.max(0, v[7]); o.focus = d; o.roll = n(.8, 3) * .0022 * hand; return o;
+}
+const _s = {}, _u = new THREE.Vector3(), _r = new THREE.Vector3(), _d = new THREE.Vector3(), _F = new THREE.Vector3();
+export function applyCamera(cam, t, lens = null) { const s = sample(t, _s); _d.copy(s.look).sub(s.pos).normalize(); _r.crossVectors(_d, _u.set(0, 1, 0)).normalize(); _u.crossVectors(_r, _d); cam.position.copy(s.pos); _F.copy(s.pos).addScaledVector(_d, s.focus); if (lens) cam.position.addScaledVector(_r, lens[0] * s.ap).addScaledVector(_u, lens[1] * s.ap); cam.up.set(0, 1, 0); cam.lookAt(_F); cam.rotateZ(s.roll); if (Math.abs(cam.fov - s.fov) > 1e-3) { cam.fov = s.fov; cam.updateProjectionMatrix(); } cam.updateMatrixWorld(); return s; }
+// Exposure: run low-resolution metering renders every 1.5 s of each shot to build the curve; smooth only within a shot
+let curve = null; const STEP = 1.5, SHOTS = [0, ...CUTS, DURATION].slice(0, -1).map((a, i) => [a, [...CUTS, DURATION][i]]);
+export function setCurve(c) { curve = c; }
+export function meterCurve(eng, air, world, time) {
+  const c = eng.camera; eng.resize(320, 180);
+  return curve = SHOTS.map(([a, b]) => {
+    const n = Math.ceil((b - a) / STEP), raw = [];
+    for (let k = 0; k <= n; k++) { const t = Math.min(b - .02, a + (b - a) * k / n); applyCamera(c, t); time.value = t; world.update(t, c.position, zoomOf(c)); const base = air.exposureAt(c.position); eng.pipe.ev = base; eng.pipe.renderAccum(eng.sun, 1); raw.push(air.adjust(base, eng.pipe.meter())); }
+    return raw.map((_, i) => { let s = 0, w = 0; for (let j = -2; j <= 2; j++) { const q = raw[i + j]; if (q === undefined) continue; const k = Math.exp(-j * j * 1.1); s += q * k; w += k; } return s / w; });
+  });
+}
+export function exposure(t) { const x = Math.max(0, Math.min(DURATION - 1e-3, t)), s = SHOTS.findIndex(([a, b]) => x >= a && x < b), [a, b] = SHOTS[s], v = curve[s], u = (x - a) / (b - a) * (v.length - 1), i = Math.min(v.length - 2, Math.floor(u)); return v[i] + (v[i + 1] - v[i]) * (u - i); }
+
+// Fly-through exposure curves (EV) per time of day, one array per shot, sampled about every 1.5 s. Measured again with ?meter
+export const CURVES = {
+  afternoon: [[-1.09, -1.09, -1.08, -1.08, -1.07, -1.07, -1.07, -1.07], [-0.99, -0.98, -0.97, -0.95, -0.94, -0.92, -0.89, -0.86], [0.59, 0.59, 0.67, 0.7, 0.7], [1.05, 1.08, 1.11, 1.13, 1.16, 1.18], [1.73, 1.73, 1.64, 1.52, 1.5, 1.57], [0.06, -0.04, -0.11, -0.14, -0.18, -0.19, -0.2], [-0.51, -0.5, -0.49, -0.48, -0.47], [-1.02, -1.03, -1.02, -1.03, -1.04]],
+  noon: [[-0.97, -0.97, -0.96, -0.95, -0.95, -0.94, -0.94, -0.94], [-0.89, -0.87, -0.85, -0.81, -0.76, -0.71, -0.66, -0.6], [0.31, 0.21, 0.38, 0.45, 0.45], [0.7, 0.7, 0.7, 0.7, 0.7, 0.7], [1.59, 1.6, 1.59, 1.56, 1.53, 1.56], [-0.14, -0.23, -0.29, -0.31, -0.33, -0.32, -0.33], [-0.9, -0.9, -0.9, -0.9, -0.89], [-0.85, -0.87, -0.9, -0.92, -0.93]],
+  dusk: [[-0.11, -0.11, -0.1, -0.1, -0.1, -0.09, -0.09, -0.09], [0.19, 0.19, 0.18, 0.17, 0.15, 0.14, 0.12, 0.11], [1.41, 1.66, 1.97, 2.05, 2.05], [2.44, 2.48, 2.52, 2.56, 2.58, 2.62], [2.5, 2.68, 2.75, 2.66, 2.58, 2.59], [1.43, 1.35, 1.28, 1.23, 1.19, 1.17, 1.15], [1.02, 1, 0.99, 1, 1], [0.26, 0.23, 0.21, 0.21, 0.22]],
+  night: [[6.32, 6.34, 6.35, 6.35, 6.35, 6.35, 6.35, 6.35], [6.11, 6.08, 6.06, 6.05, 6.05, 6.07, 6.09, 6.09], [4.95, 4.41, 4.02, 3.96, 4.11], [4.51, 4.55, 4.57, 4.54, 4.54, 4.59], [6.35, 6.35, 6.35, 6.35, 6.35, 6.35], [6.34, 6.31, 6.25, 6.24, 6.2, 6.14, 6.09], [6.35, 6.35, 6.35, 6.35, 6.35], [5.19, 5.25, 5.37, 5.46, 5.49]]
+};
+
+// ---- export ----
+export const pickMime = () => ['video/mp4;codecs=avc1.640033', 'video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'].find((m) => window.MediaRecorder && MediaRecorder.isTypeSupported(m));
+export function save(blob, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 30000); }
+
+export class LiveRecorder {
+  constructor(canvas) { this.canvas = canvas; }
+  start() { this.mime = pickMime(); if (!this.mime) throw new Error('This browser does not support MediaRecorder video capture.'); this.chunks = []; this.stream = this.canvas.captureStream(30); this.rec = new MediaRecorder(this.stream, { mimeType: this.mime, videoBitsPerSecond: 24e6 }); this.rec.ondataavailable = (e) => { if (e.data.size) this.chunks.push(e.data); }; this.rec.start(1000); }
+  stop() { return new Promise((res) => { this.rec.onstop = () => { this.stream.getTracks().forEach((t) => t.stop()); res(new Blob(this.chunks, { type: this.mime.split(';')[0] })); }; this.rec.stop(); }); }
+}
+
+// ---- minimal WebM muxer ----
+const num = (n, len) => { const a = []; for (let i = len - 1; i >= 0; i--) a.push(Math.floor(n / 2 ** (8 * i)) & 255); return a; };
+const idb = (id) => { const a = []; while (id > 0) { a.unshift(id & 255); id = Math.floor(id / 256); } return a; };
+const cat = (l) => { const n = l.reduce((a, b) => a + b.length, 0), o = new Uint8Array(n); let p = 0; for (const x of l) { o.set(x, p); p += x.length; } return o; };
+const el = (id, body) => { const d = Array.isArray(body) ? cat(body.map((x) => x instanceof Uint8Array ? x : Uint8Array.from(x))) : body; return cat([Uint8Array.from(idb(id)), Uint8Array.from([0x01, ...num(d.length, 7)]), d]); };
+const uint = (id, v) => { let l = 1; while (v >= 2 ** (8 * l)) l++; return el(id, Uint8Array.from(num(v, l))); }; const str = (id, s) => el(id, new TextEncoder().encode(s)); const f64 = (id, v) => { const b = new DataView(new ArrayBuffer(8)); b.setFloat64(0, v); return el(id, new Uint8Array(b.buffer)); };
+export function muxWebM(frames, w, h, fps, codec = 'V_VP9') {
+  const head = el(0x1A45DFA3, [uint(0x4286, 1), uint(0x42F7, 1), uint(0x42F2, 4), uint(0x42F3, 8), str(0x4282, 'webm'), uint(0x4287, 4), uint(0x4285, 2)]); const info = el(0x1549A966, [uint(0x2AD7B1, 1000000), str(0x4D80, 'hanging-gardens'), str(0x5741, 'hanging-gardens'), f64(0x4489, frames.length * 1000 / fps)]); const tracks = el(0x1654AE6B, [el(0xAE, [uint(0xD7, 1), uint(0x73C5, 1), uint(0x83, 1), str(0x86, codec), uint(0x23E383, Math.round(1e9 / fps)), el(0xE0, [uint(0xB0, w), uint(0xBA, h)])])]); const parts = [info, tracks]; const cues = []; let off = info.length + tracks.length, cl = null, base = 0; const flush = () => { if (!cl) return; const c = el(0x1F43B675, cl); parts.push(c); off += c.length; cl = null; };
+  frames.forEach((f, i) => { const ts = Math.round(i * 1000 / fps); if (f.key || !cl) { flush(); base = ts; cl = [uint(0xE7, ts)]; if (f.key) cues.push(el(0xBB, [uint(0xB3, ts), el(0xB7, [uint(0xF7, 1), uint(0xF1, off)])])); } cl.push(el(0xA3, cat([Uint8Array.from([0x81, ...num(ts - base, 2), f.key ? 0x80 : 0]), f.data]))); }); flush(); parts.push(el(0x1C53BB6B, cues)); return new Blob([head, el(0x18538067, parts)], { type: 'video/webm' });
+}
+export async function renderOffline({ canvas, w, h, spp = 10, t0 = 0, t1 = DURATION, bitrate = 36e6, renderFrame, onProgress, signal }) {
+  if (typeof VideoEncoder === 'undefined') throw new Error('High-quality render needs a browser with WebCodecs (Chrome or Edge).');
+  const cfg = { codec: 'vp09.00.51.08', width: w, height: h, bitrate, framerate: FPS, latencyMode: 'quality' }; const frames = []; let err = null; const enc = new VideoEncoder({ output: (c) => { const d = new Uint8Array(c.byteLength); c.copyTo(d); frames.push({ key: c.type === 'key', data: d }); }, error: (e) => { err = e; } }); if (!(await VideoEncoder.isConfigSupported(cfg)).supported) throw new Error('No VP9 encoder is available.'); enc.configure(cfg); const n = Math.round((t1 - t0) * FPS);
+  for (let i = 0; i < n; i++) { if (signal?.aborted || err) break; renderFrame(t0 + i / FPS, spp); const f = new VideoFrame(canvas, { timestamp: i * 1e6 / FPS, duration: 1e6 / FPS }); enc.encode(f, { keyFrame: i % 48 === 0 }); f.close(); while (enc.encodeQueueSize > 4) await new Promise((r) => setTimeout(r, 4)); if (i % 2 === 0) { onProgress?.(i / n); await new Promise((r) => setTimeout(r, 0)); } }
+  await enc.flush(); enc.close(); if (err) throw err; if (signal?.aborted) return null; return muxWebM(frames, w, h, FPS);
+}

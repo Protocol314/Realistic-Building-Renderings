@@ -1,0 +1,74 @@
+:root {
+  --ink: #f3eee4;
+  --ink-2: #c9c0b0;
+  --ground: #16130f;
+  --line: #5b5346;
+  --mark: #e0a458;
+  font-family: "Segoe UI", system-ui, "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+  color: var(--ink);
+  background: var(--ground);
+}
+* { box-sizing: border-box; }
+:lang(ko) { word-break: keep-all; }
+html, body { height: 100%; margin: 0; overflow: hidden; }
+#view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; background: var(--ground); cursor: grab; touch-action: none; }
+#view:active { cursor: grabbing; }
+#view:focus { outline: none; } /* keys steer the scene whatever has focus, so the canvas itself is no tab stop */
+[hidden] { display: none !important; }
+
+button, select {
+  font: inherit; font-size: 1rem; color: var(--ink); background: var(--ground);
+  border: 1px solid var(--line); border-radius: 4px; padding: 0.5rem 0.875rem; cursor: pointer;
+}
+button:hover, select:hover { border-color: var(--ink-2); }
+button:focus-visible, select:focus-visible { outline: 3px solid var(--mark); outline-offset: 2px; }
+button[aria-pressed="true"] { background: var(--ink); color: var(--ground); border-color: var(--ink); }
+button:disabled { opacity: 0.55; cursor: default; }
+
+.icon { display: grid; place-items: center; width: 3rem; height: 3rem; padding: 0; }
+.icon svg { width: 1.75rem; height: 1.75rem; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+#btn-sound { width: 2.625rem; height: 2.625rem; }
+#btn-sound svg { width: 1.5rem; height: 1.5rem; stroke-width: 2; }
+#btn-sound[aria-pressed="true"] { background: var(--ground); color: var(--ink); border-color: var(--line); }
+#btn-sound[aria-pressed="true"] .mute, #btn-sound[aria-pressed="false"] .waves { display: none; }
+
+/* HUD: viewpoints at the bottom left, other controls at the bottom right, language switch at the top right. The middle of the screen stays clear */
+#hud, #btn-lang { transition: opacity 0.4s; }
+body.quiet :is(#hud, #btn-lang) { opacity: 0; }
+body.quiet :is(#hud:has(:focus-visible), #btn-lang:focus-visible) { opacity: 1; }
+#btn-lang { position: fixed; top: 1rem; right: 1rem; }
+#hud { position: fixed; left: max(1rem, env(safe-area-inset-left)); right: max(1rem, env(safe-area-inset-right)); bottom: max(1rem, env(safe-area-inset-bottom)); display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem; pointer-events: none; }
+#view-side { display: grid; justify-items: start; gap: 0.75rem; }
+#modes { display: grid; gap: 0.5rem; pointer-events: auto; }
+#bar { pointer-events: auto; display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 0.5rem; }
+#bar label, #hint { background: rgb(22 19 15 / 0.8); border-radius: 4px; padding: 0.375rem 0.625rem; line-height: 1.5; }
+#bar label { font-size: 0.9375rem; }
+#hint { margin: 0; max-width: 30rem; font-size: 1rem; transition: opacity 0.6s; }
+#hint.faded { opacity: 0; }
+#hint:empty { display: none; }
+#track { position: fixed; left: 0; right: 0; bottom: 0; height: 3px; }
+#track i { display: block; height: 100%; width: 100%; background: var(--mark); transform: scaleX(0); transform-origin: left; }
+
+dialog { width: min(30rem, calc(100% - 2rem)); padding: 1.5rem; color: var(--ink); background: var(--ground); border: 1px solid var(--line); border-radius: 6px; }
+dialog::backdrop { background: rgb(0 0 0 / 0.55); }
+dialog h2 { margin: 0 0 1rem; font-size: 1.25rem; line-height: 1.4; }
+.choice { display: grid; grid-template-columns: 11rem 1fr; gap: 1rem; align-items: center; margin-bottom: 1rem; }
+.choice p { margin: 0; font-size: 0.9375rem; line-height: 1.5; color: var(--ink-2); }
+
+#loader { position: fixed; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; padding: 2rem; background: var(--ground); }
+#loader h1 { margin: 0; font-size: 2rem; font-weight: 600; line-height: 1.3; }
+#loader p { margin: 0.25rem 0 0; font-size: 1rem; line-height: 1.5; color: var(--ink-2); }
+.load-track { height: 3px; margin-top: 1.5rem; background: #332d24; }
+#load-bar { display: block; height: 100%; background: var(--mark); transform: scaleX(0); transform-origin: left; }
+
+@media (max-width: 34rem) { .choice { grid-template-columns: 1fr; gap: 0.5rem; } #loader { padding: 1.25rem; } }
+/* upright phones: the hint gets the full width above both groups of controls */
+@media (max-width: 40rem) {
+  #hud { flex-wrap: wrap; }
+  #view-side { display: contents; }
+  #hint { flex: 0 0 100%; max-width: none; }
+  #modes { flex: none; }
+  #bar { flex: 1 1 0; }
+  #bar label { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
+}
+@media (prefers-reduced-motion: reduce) { #hud, #btn-lang, #hint { transition: none; } }
