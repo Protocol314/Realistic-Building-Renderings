@@ -25,8 +25,8 @@ Hwangnyongsa is the clearest example. Today only the pagoda site and its foundat
 |---|---|---|---|---|---|
 | 1 | **Library of Alexandria**<br>Alexandria, Egypt | 3rd century BCE | Colonnaded court, great reading hall, harbour, Pharos lighthouse, causeway | No plans or confirmed remains survive | Done · [Live scene](https://protocol314.github.io/Realistic-Building-Renderings/1.%20Library%20of%20Alexandria/) |
 | 2 | **Hanging Gardens of Babylon**<br>Babylon, Iraq | 6th century BCE | Five planted terraces, vaulted galleries, water-lifting machines, glazed gate, river quay, surrounding walls | No confirmed remains survive | Done · [Live scene](https://protocol314.github.io/Realistic-Building-Renderings/2.%20Hanging%20Gardens%20of%20Babylon/) |
-| 3 | **Karnak Temple Complex**<br>Luxor, Egypt | 4th century BCE, under Nectanebo I | Precincts of Amun-Re, Mut and Montu, all pylons, the 134-column hypostyle hall, obelisks, Sacred Lake, sphinx avenues, mud-brick enclosure walls, priests' houses and storehouses | Most obelisks, the roofs, the painted colour and nearly all mud-brick buildings | Planned |
-| 4 | **Hwangnyongsa, entire precinct**<br>Gyeongju, Korea | 645 CE, when the nine-storey pagoda was finished | The pagoda (about 80 m), three main halls, lecture hall, middle gate, cloisters, bell and sutra pavilions, the 288 × 281 m walled precinct | Burned in the Mongol invasion of 1238. Only foundation stones remain | Planned |
+| 3 | **Karnak Temple Complex**<br>Luxor, Egypt | 13th century BCE, when the Great Hypostyle Hall was new | Precincts of Amun-Re, Mut and Montu, the second to tenth pylons, the 134-column hypostyle hall, Thutmose III's festival hall, obelisks, Sacred Lake, sphinx avenue to the Mut precinct, mud-brick enclosure wall, priests' houses and storehouses | Most obelisks, the roofs, the painted colour and nearly all mud-brick buildings. The first pylon, the present Khonsu temple and today's outer walls came later and are left out | Planned |
+| 4 | **Hwangnyongsa, entire precinct**<br>Gyeongju, Korea | 754 CE, when the great bell was cast | The nine-storey pagoda (about 80 m), three main halls, lecture hall, middle gate, cloisters, bell pavilion with the great bell, sutra pavilion, the 288 × 281 m walled precinct | Burned in the Mongol invasion of 1238, and the bell was lost. Only foundation stones remain | Planned |
 
 ### Medieval
 
@@ -50,10 +50,10 @@ Hwangnyongsa is the clearest example. Today only the pagoda site and its foundat
 
 ## Why these dates
 
-Some sites grew for centuries and have no single completion date. These choices should be checked again when work on the scene begins.
+Some sites grew for centuries and have no single completion date. Their dates are set as follows.
 
-- **Karnak** was built over some 1,600 years and never finished. The enclosure walls and first pylon of Nectanebo I were the last major change to its layout, so this date shows the most complete site. The first pylon will be left unfinished, as it was. The alternative is the 13th century BCE, when the hypostyle hall was new.
-- **Hwangnyongsa** was walled in 569 and its pagoda finished in 645. Its great bell was cast in 754, so the bell itself would need a later date. When the bell and sutra pavilions were built still has to be checked against the excavation reports.
+- **Karnak** was built over some 1,600 years and never finished. The 13th century BCE shows it when the Great Hypostyle Hall was new: Seti I built the hall and Ramesses II completed its decoration. The temple front was then the second pylon, and the enclosure wall was the older one linked to Thutmose III. The first pylon and the walls seen today were added some 900 years later.
+- **Hwangnyongsa** was walled in 569, its pagoda was finished in 645 and its great bell was cast in 754. A 2014 study of the excavations places the bell and sutra pavilions at about the time of the bell, so this date brings all the main buildings together. Two points need care. The pagoda stands as repaired in 720, but most of its surviving stones are probably from the 9th century or later. The middle gate and south cloister were rebuilt further south after the pavilions went up, and whether that had happened by 754 is not settled.
 - **Angkor Wat** dates from the mid-12th century and Angkor Thom from the end of it. The early 13th century is the first time both stood complete.
 - **Mont-Saint-Michel** had La Merveille by 1228, but its choir collapsed in 1421 and was rebuilt by 1523. On that date the Gothic choir and the full Romanesque nave stood together.
 - **Chambord** was still unfinished when Francis I died in 1547. Louis XIV had it completed, and the chapel is dated to 1685.
@@ -87,8 +87,8 @@ Some sites grew for centuries and have no single completion date. These choices 
 |---|---|---|---|---|---|
 | 1 | **알렉산드리아 도서관**<br>이집트 알렉산드리아 | 기원전 3세기 | 주랑 안뜰, 대열람실, 항구, 파로스 등대, 둑길 | 도면도, 확인된 유구도 없음 | 완료 · [장면 열기](https://protocol314.github.io/Realistic-Building-Renderings/1.%20Library%20of%20Alexandria/?lang=ko) |
 | 2 | **바빌론 공중정원**<br>이라크 바빌론 | 기원전 6세기 | 다섯 단의 정원, 볼트 회랑, 양수 장치, 유약 벽돌 문, 강변 제방, 주변 성벽 | 확인된 유구 없음 | 완료 · [장면 열기](https://protocol314.github.io/Realistic-Building-Renderings/2.%20Hanging%20Gardens%20of%20Babylon/?lang=ko) |
-| 3 | **카르나크 신전 단지**<br>이집트 룩소르 | 기원전 4세기, 넥타네보 1세 때 | 아문-라, 무트, 몬투의 세 구역, 모든 탑문, 기둥 134개의 대열주실, 오벨리스크, 신성한 호수, 스핑크스 길, 흙벽돌 담장, 신관의 집과 창고 | 오벨리스크 대부분, 지붕, 채색, 거의 모든 흙벽돌 건물 | 예정 |
-| 4 | **황룡사(전체 부지)**<br>한국 경주 | 645년, 구층목탑 완공 | 구층목탑(약 80 m), 금당 세 채, 강당, 중문, 회랑, 종루와 경루, 담장으로 둘린 동서 288 m, 남북 281 m의 경내 | 1238년 몽골 침입 때 불타 주춧돌만 남음 | 예정 |
+| 3 | **카르나크 신전 단지**<br>이집트 룩소르 | 기원전 13세기, 대열주실이 갓 지어진 때 | 아문-라, 무트, 몬투의 세 구역, 제2탑문부터 제10탑문까지, 기둥 134개의 대열주실, 투트모세 3세의 축제전, 오벨리스크, 신성한 호수, 무트 구역으로 가는 스핑크스 길, 흙벽돌 담장, 신관의 집과 창고 | 오벨리스크 대부분, 지붕, 채색, 거의 모든 흙벽돌 건물. 나중에 지은 제1탑문, 지금의 콘수 신전, 지금 남은 바깥 담장은 제외 | 예정 |
+| 4 | **황룡사(전체 부지)**<br>한국 경주 | 754년, 대종을 만든 해 | 구층목탑(약 80 m), 금당 세 채, 강당, 중문, 회랑, 대종이 걸린 종루, 경루, 담장으로 둘린 동서 288 m, 남북 281 m의 경내 | 1238년 몽골 침입 때 불타고 대종도 사라짐. 지금은 주춧돌만 남음 | 예정 |
 
 ### 중세
 
@@ -112,10 +112,10 @@ Some sites grew for centuries and have no single completion date. These choices 
 
 ## 기준 시점을 이렇게 정한 이유
 
-몇 세기에 걸쳐 지어져 완공일을 하나로 꼽기 어려운 곳이 있습니다. 아래 시점은 각 장면을 시작할 때 다시 확인합니다.
+몇 세기에 걸쳐 지어져 완공일을 하나로 꼽기 어려운 곳은 기준 시점을 다음과 같이 정했습니다.
 
-- **카르나크**는 약 1,600년 동안 지었고 끝내 완공되지 않았습니다. 배치를 크게 바꾼 마지막 공사가 넥타네보 1세의 담장과 제1탑문이라, 이때가 가장 온전한 모습입니다. 제1탑문은 실제로 미완성이었으므로 그대로 미완성으로 둡니다. 대열주실이 갓 지어진 기원전 13세기로 잡는 방법도 있습니다.
-- **황룡사**는 569년에 담장을 둘렀고 645년에 구층목탑을 완성했습니다. 대종은 754년에 만들었으므로 종까지 넣으려면 기준 시점을 늦춰야 합니다. 종루와 경루를 지은 시기는 발굴 보고서로 더 확인해야 합니다.
+- **카르나크**는 약 1,600년 동안 지었고 끝내 완공되지 않았습니다. 기준 시점은 대열주실이 갓 지어진 기원전 13세기입니다. 세티 1세가 대열주실을 짓고 람세스 2세가 장식을 마쳤습니다. 이때 신전의 정면은 제2탑문이었고, 담장은 투트모세 3세 때 것으로 보는 더 오래된 담장이었습니다. 제1탑문과 지금 보이는 담장은 약 900년 뒤에 더해졌습니다.
+- **황룡사**는 569년에 담장을 둘렀고, 645년에 구층목탑을 완성했고, 754년에 대종을 만들었습니다. 발굴 자료를 다시 검토한 2014년 논문은 종루와 경루도 대종을 만들 무렵에 세운 것으로 봅니다. 그래서 754년이면 주요 건물이 모두 갖춰집니다. 다만 두 가지를 주의해야 합니다. 구층목탑은 720년에 수리한 모습이어야 하는데, 지금 남은 탑의 석재는 대부분 9세기 이후 것일 가능성이 높습니다. 또 중문과 남회랑은 종루와 경루가 선 뒤 더 남쪽에 다시 지었는데, 754년에 이미 옮긴 상태였는지는 분명하지 않습니다.
 - **앙코르 와트**는 12세기 중반, **앙코르 톰**은 12세기 말의 것입니다. 둘이 함께 완성된 모습으로 서 있던 첫 시기가 13세기 초입니다.
 - **몽생미셸**의 라 메르베유는 1228년에 완성됐지만, 성가대석은 1421년에 무너져 1523년에야 다시 지어졌습니다. 이때는 고딕 성가대석과 온전한 로마네스크 신랑이 함께 있었습니다.
 - **샹보르**는 프랑수아 1세가 죽은 1547년에도 미완성이었고 루이 14세 때 완공됐습니다. 예배당은 1685년에 완성된 것으로 전해집니다.
@@ -124,8 +124,8 @@ Some sites grew for centuries and have no single completion date. These choices 
 
 ## Sources · 참고 자료
 
-- Karnak · 카르나크: [Digital Karnak, 1st Pylon](https://digitalkarnak.ucsc.edu/1st-pylon), [Wikipedia](https://en.wikipedia.org/wiki/Karnak)
-- Hwangnyongsa · 황룡사: [한국민족문화대백과사전, 황룡사지](https://encykorea.aks.ac.kr/Article/E0065131)
+- Karnak · 카르나크: Digital Karnak ([Hypostyle Hall](https://digitalkarnak.ucsc.edu/hypostyle-hall), [2nd Pylon](https://digitalkarnak.ucsc.edu/2nd-pylon), [1st Pylon](https://digitalkarnak.ucsc.edu/1st-pylon), [Enclosures and Gates](https://digitalkarnak.ucsc.edu/enclosures-and-gates), [Khonsu Temple](https://digitalkarnak.ucsc.edu/khonsu-temple)), [Wikipedia](https://en.wikipedia.org/wiki/Karnak)
+- Hwangnyongsa · 황룡사: 한국민족문화대백과사전 ([황룡사지](https://encykorea.aks.ac.kr/Article/E0065131), [황룡사 구층목탑](https://encykorea.aks.ac.kr/Article/E0065127), [황룡사 종](https://encykorea.aks.ac.kr/Article/E0065130)), [황룡사 중건가람배치 연구 (2014)](https://koreascience.kr/article/JAKO201427542600245.do), [황룡사 창건 구층목탑 단상 (2019)](https://koreascience.kr/article/JAKO201964750650607.page?lang=ko)
 - Angkor · 앙코르: [Angkor Thom](https://en.wikipedia.org/wiki/Angkor_Thom), [Royal Palace](https://en.wikipedia.org/wiki/The_Royal_Palace,_Angkor_Thom)
 - Mont-Saint-Michel · 몽생미셸: [Wikipedia](https://en.wikipedia.org/wiki/Mont-Saint-Michel_Abbey)
 - Chartres · 샤르트르: [Wikipedia](https://en.wikipedia.org/wiki/Chartres_Cathedral), [Chartres Tourisme](https://www.chartres-tourisme.com/en/the-cathedral/history-of-chartres-cathedral)
