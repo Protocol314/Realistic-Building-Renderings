@@ -6,7 +6,7 @@
 
 [![늦은 오후 햇빛을 받은 유약 벽돌 문과 앞마당](media/poster.jpg)](https://protocol314.github.io/Realistic-Building-Renderings/2.%20Hanging%20Gardens%20of%20Babylon/?lang=ko)
 
-**[장면 열기](https://protocol314.github.io/Realistic-Building-Renderings/2.%20Hanging%20Gardens%20of%20Babylon/?lang=ko)** · **[60초 플라이스루 보기](https://protocol314.github.io/Realistic-Building-Renderings/2.%20Hanging%20Gardens%20of%20Babylon/media/flythrough-60s.mp4)** (1080p 60fps, 소리 없음)
+**[장면 열기](https://protocol314.github.io/Realistic-Building-Renderings/2.%20Hanging%20Gardens%20of%20Babylon/?lang=ko)** · **[60초 소개 영상 보기](https://protocol314.github.io/Realistic-Building-Renderings/2.%20Hanging%20Gardens%20of%20Babylon/media/tour-60s.mp4)** (1080p 60fps, 76 MB, 배경음악 포함) · **[28초 세로 쇼츠 보기](https://protocol314.github.io/Realistic-Building-Renderings/2.%20Hanging%20Gardens%20of%20Babylon/media/short-9x16.mp4)** (1080×1920 60fps, 배경음악 포함)
 
 공중정원으로 확인된 유구는 없습니다. 무엇이 고대 문헌과 발굴에 근거하고 무엇이 가정인지는 [고증 노트](docs/RESEARCH-ko.md)에 나눠 적었습니다.
 
@@ -57,7 +57,7 @@ js/flythrough-recorder.js     플라이스루 동선, 노출 곡선, 영상 저�
 js/real-audit.js              사실감 판정용 고정 시점
 js/lib/                       묶음 그리기, 프레임 간격 조절, 셰이더, 그림자, 간접광, 식물과 인체 생성, 소리, 설정
 docs/RESEARCH-ko.md           근거, 자료 간 이견, 설계 가정
-media/                        플라이스루 영상과 이 문서에 쓴 정지 화면
+media/                        60초 소개 영상, 세로 쇼츠, 이 문서에 쓴 정지 화면
 vendor/three/                 three.js r188
 ```
 

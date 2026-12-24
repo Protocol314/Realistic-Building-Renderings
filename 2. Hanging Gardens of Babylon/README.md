@@ -6,7 +6,7 @@ A real-time 3D scene of the Hanging Gardens in the 6th century BCE, under Nebuch
 
 [![The glazed gate and the forecourt of the gardens in late afternoon light](media/poster.jpg)](https://protocol314.github.io/Realistic-Building-Renderings/2.%20Hanging%20Gardens%20of%20Babylon/)
 
-**[Open the live scene](https://protocol314.github.io/Realistic-Building-Renderings/2.%20Hanging%20Gardens%20of%20Babylon/)** · **[Watch the 60-second fly-through](https://protocol314.github.io/Realistic-Building-Renderings/2.%20Hanging%20Gardens%20of%20Babylon/media/flythrough-60s.mp4)** (1080p, 60 fps, silent)
+**[Open the live scene](https://protocol314.github.io/Realistic-Building-Renderings/2.%20Hanging%20Gardens%20of%20Babylon/)** · **[Watch the 60-second tour](https://protocol314.github.io/Realistic-Building-Renderings/2.%20Hanging%20Gardens%20of%20Babylon/media/tour-60s.mp4)** (1080p, 60 fps, 76 MB, with music) · **[Watch the 28-second vertical Short](https://protocol314.github.io/Realistic-Building-Renderings/2.%20Hanging%20Gardens%20of%20Babylon/media/short-9x16.mp4)** (1080×1920, 60 fps, with music)
 
 No confirmed remains of the gardens survive. The [research notes](docs/RESEARCH.md) separate what rests on ancient texts and excavation from what is assumed.
 
@@ -57,7 +57,7 @@ js/flythrough-recorder.js     fly-through path, exposure curves, video export
 js/real-audit.js              fixed viewpoints for the realism review
 js/lib/                       batched drawing, frame pacing, shaders, shadows, indirect light, plant and body generators, sound, config
 docs/RESEARCH.md              evidence, disagreements and design assumptions
-media/                        60-second fly-through and still for this page
+media/                        60-second tour, vertical Short and still for this page
 vendor/three/                 three.js r188
 ```
 
