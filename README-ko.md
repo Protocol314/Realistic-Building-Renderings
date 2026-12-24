@@ -36,6 +36,7 @@
 .
 ├── 1. Library of Alexandria/       # 장면 1: index.html, styles.css, src/, docs/, media/
 ├── 2. Hanging Gardens of Babylon/  # 장면 2: index.html, styles.css, js/, docs/, media/
+├── plan.md                         # 완료한 건물과 앞으로 만들 건물(영어·한국어)
 ├── prompt-en.md                    # 영어 프롬프트 템플릿
 ├── prompt-ko.md                    # 한국어 프롬프트 템플릿
 ├── LICENSE

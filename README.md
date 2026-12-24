@@ -36,6 +36,7 @@ Each folder is a self-contained static site with no build step. A desktop browse
 .
 ├── 1. Library of Alexandria/       # Scene 1: index.html, styles.css, src/, docs/, media/
 ├── 2. Hanging Gardens of Babylon/  # Scene 2: index.html, styles.css, js/, docs/, media/
+├── plan.md                         # Buildings done and planned (English, Korean)
 ├── prompt-en.md                    # English prompt template
 ├── prompt-ko.md                    # Korean prompt template
 ├── LICENSE
